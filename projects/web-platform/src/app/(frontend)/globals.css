@@ -1,0 +1,365 @@
+@import 'tailwindcss';
+
+/*
+ * Krifi Caffè Iraq — design tokens from Brand Guideline v2 (20 Nov 2026).
+ * Colors are the guideline's approximate samples; replace with official values later.
+ * Fonts are free stand-ins: Libre Caslon for Plantin, Public Sans for Benton Sans,
+ * Montserrat for Gotham, Roboto Slab for Caecilia, Vazirmatn for Kurdish/Arabic.
+ */
+@theme {
+  --color-brown: #682f20;
+  --color-yellow: #fde531;
+  --color-green: #008439;
+  --color-red: #e30613;
+  --color-khaki: #ae9a64;
+  --color-cream: #fdf6e3;
+  --color-ink: #2a1c16;
+  --color-muted: #6e625c;
+  --color-line: #e7e1dc;
+  --color-panel: #faf8f6;
+  --color-espresso: #140c09;
+  --color-roast: #241410;
+  --color-fm-black: #1a1617;
+  --color-fm-red: #ef4136;
+  --color-fm-pink: #f7a19a;
+  --color-fm-amber: #fdbd52;
+}
+
+:root {
+  --serif: var(--font-caslon), 'Plantin Std', Georgia, serif;
+  --sans: var(--font-public), 'Benton Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --gotham: var(--font-montserrat), 'Gotham', 'Avenir Next', Arial, sans-serif;
+  --slab: var(--font-slab), 'Caecilia LT Std', Rockwell, Georgia, serif;
+  --gutter: clamp(16px, 4vw, 48px);
+  --maxw: 1320px;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  color-scheme: light;
+}
+:root[lang='ckb'],
+:root[lang='ar'] {
+  --serif: var(--font-vazir), Tahoma, sans-serif;
+  --sans: var(--font-vazir), Tahoma, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font: 400 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+:lang(ckb) body,
+:lang(ar) body {
+  line-height: 1.85;
+}
+::selection {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px));
+}
+.skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  z-index: 100;
+  background: var(--color-yellow);
+  padding: 10px 14px;
+  font-weight: 600;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* Type */
+.display {
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+:lang(ckb) .display,
+:lang(ar) .display {
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.h-xl {
+  font-size: clamp(44px, 7.4vw, 112px);
+}
+.h-lg {
+  font-size: clamp(34px, 4.6vw, 68px);
+}
+.h-md {
+  font-size: clamp(26px, 2.8vw, 40px);
+}
+.eyebrow {
+  font: 600 12px/1.3 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+:lang(ckb) .eyebrow,
+:lang(ar) .eyebrow {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.lede {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.55;
+  max-width: 58ch;
+}
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font: 600 16px/1 var(--sans);
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--ease),
+    background-color 0.25s,
+    color 0.25s,
+    box-shadow 0.35s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-yellow {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  box-shadow: 0 10px 30px -12px rgb(253 229 49 / 0.7);
+}
+.btn-brown {
+  background: var(--color-brown);
+  color: #fff;
+}
+.btn-ghost-light {
+  border-color: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+.btn-ghost-light:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+.btn-ghost {
+  border-color: var(--color-brown);
+  color: var(--color-brown);
+}
+.btn-ghost:hover {
+  background: var(--color-brown);
+  color: #fff;
+}
+.btn .arrow {
+  transition: transform 0.35s var(--ease);
+}
+.btn:hover .arrow {
+  transform: translateX(4px);
+}
+[dir='rtl'] .btn .arrow {
+  transform: scaleX(-1);
+}
+[dir='rtl'] .btn:hover .arrow {
+  transform: scaleX(-1) translateX(4px);
+}
+
+/* Italian flag accent */
+.flag {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.flag i {
+  display: block;
+  width: 16px;
+  height: 6px;
+}
+.flag i:first-child {
+  background: var(--color-green);
+}
+.flag i:last-child {
+  background: var(--color-red);
+}
+
+/* Brush stroke reveal: paints in from the start side */
+.brush-reveal {
+  clip-path: inset(0 100% 0 0);
+  animation: brush-in 1.4s var(--ease) 0.25s forwards;
+}
+[dir='rtl'] .brush-reveal {
+  clip-path: inset(0 0 0 100%);
+}
+@keyframes brush-in {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Section color band (catalogue section header) */
+.band {
+  position: relative;
+  color: #fff;
+  padding-block: 14px;
+  padding-inline: 28px 20px;
+  font: 700 clamp(18px, 1.8vw, 24px)/1.2 var(--serif);
+  isolation: isolate;
+}
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--band, var(--color-brown));
+  -webkit-mask: url('/brand/brush_brown_strip.svg') center / 100% 100% no-repeat;
+  mask: url('/brand/brush_brown_strip.svg') center / 100% 100% no-repeat;
+}
+
+/* Cards */
+.card-lift {
+  transition:
+    transform 0.6s var(--ease),
+    box-shadow 0.6s var(--ease);
+}
+.card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px -30px rgb(42 28 22 / 0.35);
+}
+.card-lift:hover .bag {
+  transform: translateY(-10px) rotate(-2deg) scale(1.03);
+}
+.bag {
+  transition: transform 0.8s var(--ease);
+  filter: drop-shadow(0 24px 22px rgb(42 28 22 / 0.28));
+}
+
+/* Forms */
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-weight: 600;
+  font-size: 15px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--color-line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--color-brown);
+  box-shadow: 0 0 0 4px rgb(253 229 49 / 0.55);
+}
+.field [aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+.field .err {
+  color: var(--color-red);
+  font-size: 14px;
+}
+.hp {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Scroll-in motion. Content is visible by default; JS adds .js-motion to opt in. */
+.js-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+.js-motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .brush-reveal {
+    clip-path: none;
+  }
+  .js-motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}

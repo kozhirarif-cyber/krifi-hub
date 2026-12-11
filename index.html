@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5efe6">
+    <meta name="description" content="A home for Krifi Caffe projects and tools.">
+    <title>Krifi | Projects</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #281e17;
+        background: #f5efe6;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 20px;
+      }
+
+      main {
+        width: min(100%, 980px);
+        margin: 0 auto;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #9a552f;
+        font-size: 0.8rem;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 700px;
+        margin: 0;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        font-weight: 500;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+
+      .intro {
+        max-width: 590px;
+        margin: 20px 0 38px;
+        color: #75665a;
+        font-size: 1.08rem;
+        line-height: 1.65;
+      }
+
+      .projects {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+        gap: 16px;
+      }
+
+      .project-card {
+        display: flex;
+        min-height: 255px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 25px;
+        border: 1px solid #e4d8c8;
+        border-radius: 16px;
+        background: #fffdfa;
+        box-shadow: 0 8px 26px rgb(52 34 19 / 5%);
+      }
+
+      .project-type {
+        margin: 0 0 22px;
+        color: #a45b34;
+        font-size: 0.74rem;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.65rem;
+        font-weight: 500;
+      }
+
+      .project-description {
+        margin: 0 0 24px;
+        color: #75665a;
+        line-height: 1.55;
+      }
+
+      .project-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: auto;
+        color: #8d4526;
+        font-weight: 700;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+
+      .project-link:hover {
+        color: #572b18;
+      }
+
+      a:focus-visible {
+        border-radius: 3px;
+        outline: 3px solid #bb744a;
+        outline-offset: 4px;
+      }
+
+      .source-link {
+        margin-top: 15px;
+        color: #75665a;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      footer {
+        margin-top: 34px;
+        color: #887a6f;
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 520px) {
+        body {
+          padding: 36px 18px;
+        }
+
+        .project-card {
+          min-height: 225px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Krifi Caffè · Project hub</p>
+        <h1>Everything Krifi, in one place.</h1>
+        <p class="intro">Choose a project to explore. Browse market and product pages, create an invoice, or visit the Krifi Caffè web platform.</p>
+      </header>
+
+      <section class="projects" aria-label="Krifi projects">
+        <article class="project-card">
+          <p class="project-type">Pages &amp; research</p>
+          <h2>Krifi Stuff</h2>
+          <p class="project-description">Product gallery, market research, startup plan, and HoReCa price list.</p>
+          <a class="project-link" href="projects/krifi-stuff/">Explore Krifi Stuff <span aria-hidden="true">-&gt;</span></a>
+          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-stuff">Original repository</a>
+        </article>
+
+        <article class="project-card">
+          <p class="project-type">Business tool</p>
+          <h2>Invoice Maker</h2>
+          <p class="project-description">Open the browser-based Krifi Caffè invoice maker.</p>
+          <a class="project-link" href="projects/invoice-maker/">Open Invoice Maker <span aria-hidden="true">-&gt;</span></a>
+          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-invoice-maker">Original repository</a>
+        </article>
+
+        <article class="project-card">
+          <p class="project-type">Live website</p>
+          <h2>Krifi Web Platform</h2>
+          <p class="project-description">Visit the live Krifi Caffè website. Its app source is included here separately and is not served by GitHub Pages.</p>
+          <a class="project-link" href="https://web-platform-kozhir.vercel.app/en" target="_blank" rel="noopener noreferrer">Open live website <span aria-hidden="true">-&gt;</span></a>
+          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/projects/web-platform">Included source snapshot</a>
+        </article>
+      </section>
+
+      <footer>Krifi Caffè projects and tools</footer>
+    </main>
+  </body>
+</html>

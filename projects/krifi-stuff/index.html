@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1ea">
+  <title>KRIFI STUFF</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #2a1d16;
+      background: #f6f1ea;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+
+    main {
+      width: min(100%, 560px);
+      padding: 36px;
+      border: 1px solid #e6dccf;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 6px 24px rgba(60, 35, 20, .08);
+    }
+
+    h1 {
+      margin: 0;
+      color: #5a3420;
+      font-size: clamp(28px, 6vw, 38px);
+      line-height: 1.15;
+    }
+
+    p {
+      margin: 10px 0 26px;
+      color: #7a6a5f;
+    }
+
+    nav {
+      display: grid;
+      gap: 12px;
+    }
+
+    .page-link {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border: 1px solid #e6dccf;
+      border-radius: 12px;
+      color: #5a3420;
+      font-weight: 650;
+      text-decoration: none;
+      transition: border-color .15s, background-color .15s, transform .15s;
+    }
+
+    .page-number {
+      flex: 0 0 1.6em;
+      color: #b4532a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-label {
+      flex: 1;
+    }
+
+    .page-link::after {
+      content: "→";
+      color: #b4532a;
+      font-size: 20px;
+    }
+
+    .page-link:hover {
+      transform: translateY(-1px);
+      border-color: #b4532a;
+      background: #fdfaf7;
+    }
+
+    .page-link:focus-visible {
+      outline: 3px solid #b4532a;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 26px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>KRIFI STUFF</h1>
+    <p>Explore the pages in this collection.</p>
+    <nav aria-label="Site pages">
+      <!-- Add another page by copying a link and updating its label and URL. -->
+      <a class="page-link" href="01%20-%20Krifi%20Brief%20Startup%20Plan.html"><span class="page-number" aria-hidden="true">1.</span><span class="page-label">01 - Krifi Brief Startup Plan.html</span></a>
+      <a class="page-link" href="02%20-%20Coffee%20Product%20Gallery.html"><span class="page-number" aria-hidden="true">2.</span><span class="page-label">02 - Coffee Product Gallery.html</span></a>
+      <a class="page-link" href="03%20-%20Competitor%20Products%20and%20Markets.html"><span class="page-number" aria-hidden="true">3.</span><span class="page-label">03 - Competitor Products and Markets.html</span></a>
+      <a class="page-link" href="04%20-%20Krifi%20Price%20List%20-%20HoReCa%20C.html"><span class="page-number" aria-hidden="true">4.</span><span class="page-label">04 - Krifi Price List - HoReCa C.html</span></a>
+    </nav>
+  </main>
+</body>
+</html>
