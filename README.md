@@ -2,7 +2,7 @@
 
 A single home for three Krifi projects:
 
-- **Krifi Stuff** — static pages for product, market, and business information.
+- **Krifi Stuff** — static pages for product, market, and business information, including the updated product gallery.
 - **Invoice Maker** — a self-contained browser-based invoicing tool.
 - **Krifi Web Platform** — a live website hosted on Vercel, with a source snapshot in `projects/web-platform/`.
 
@@ -14,9 +14,14 @@ The two static projects open from this site. The web platform source is included
 index.html
 projects/
   krifi-stuff/
+    product-gallery-v4/
+      index.html
+      assets/images/
   invoice-maker/
   web-platform/
 ```
+
+The updated gallery is available from the hub at `projects/krifi-stuff/product-gallery-v4/`. Its image files are stored separately and loaded with relative paths, so the page works under the repository's GitHub Pages subpath.
 
 The web-platform source snapshot excludes environment files, generated/dependency directories, Payload-generated type/import-map files, and internal documentation. Generate the Payload files and configure the required environment before running that source. See the [original web-platform repository](https://github.com/kozhirarif-cyber/krifi-web-platform) for project setup.
 
