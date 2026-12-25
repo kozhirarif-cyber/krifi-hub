@@ -1,0 +1,3778 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ef">
+  <title>Krifi Caffè — Product Gallery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ef;
+      --card: #fffefa;
+      --ink: #292722;
+      --muted: #79766e;
+      --line: #e6e1d8;
+      --accent: #a87b37;
+      --accent-soft: #f1e9da;
+      --sidebar: 278px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    .layout { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 2;
+      width: var(--sidebar); padding: 28px 22px 24px;
+      overflow-y: auto; background: #fbfaf7; border-right: 1px solid var(--line);
+    }
+    .brand { margin-bottom: 32px; }
+    .brand-mark { color: var(--accent); font-family: Georgia, serif; font-size: 25px; letter-spacing: .04em; }
+    .brand-sub { margin-top: 5px; color: var(--muted); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+    .filter-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+    .filter-top h2, .filter-group h3 { margin: 0; color: #807a70; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .clear { padding: 4px 0; border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 12px; }
+    .search-wrap { margin-bottom: 24px; }
+    .search-wrap input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: white; color: var(--ink); }
+    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #a87b371c; }
+    .filter-group { padding: 19px 0 17px; border-top: 1px solid var(--line); }
+    .filter-group h3 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .group-count { color: #aaa398; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .filter-option { display: flex; align-items: center; gap: 10px; min-height: 31px; color: #4d4a43; cursor: pointer; font-size: 13px; }
+    .filter-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+    .option-count { margin-left: auto; color: #969187; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .filter-option input:checked ~ .option-count { color: var(--accent); }
+    .filter-option:hover { color: var(--ink); }
+    /* Capsule-system sub-checks: shown under "Capsules" only while it is checked */
+    .sub-filters { margin: 0 0 6px 7px; padding-left: 17px; border-left: 1px solid var(--line); }
+    .sub-filters[hidden] { display: none; }
+    .sub-filters .filter-option { min-height: 28px; font-size: 12px; }
+    .sub-filters .filter-option input { width: 13px; height: 13px; }
+    .sub-note { margin: 4px 0 2px; color: #969187; font-size: 10.5px; line-height: 1.4; }
+    /* Tags above the gallery naming each selected capsule system (labels only, products are not grouped) */
+    .active-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 22px; }
+    .active-tags:empty { display: none; }
+    .system-tag { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 7px 12px; border: 1px solid #e3d5bd; border-radius: 14px; background: var(--accent-soft); color: #5e4726; font-size: 12px; line-height: 1.4; }
+    .system-tag strong { font-weight: 700; }
+    .system-tag span { color: #72572f; }
+    .filter-note { margin: 10px 0 0; color: #969187; font-size: 11px; line-height: 1.5; }
+    main { margin-left: var(--sidebar); padding: 48px clamp(24px, 5vw, 72px) 64px; }
+    .topline { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 32px; }
+    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 4vw, 48px); font-weight: 400; letter-spacing: -.035em; }
+    .result-count { flex: 0 0 auto; padding-bottom: 5px; color: var(--muted); font-size: 13px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 15px; }
+    .card {
+      display: flex; min-height: 150px; flex-direction: column; align-items: stretch; padding: 20px;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer;
+      box-shadow: 0 2px 8px #28251f05; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: #d0c5b2; box-shadow: 0 8px 20px #28251f0a; outline: none; }
+    /* Product photo: shown only for products that have an "image" link */
+    .card-image { display: block; width: 100%; aspect-ratio: 3 / 4; margin: 0 0 16px; padding: 10px; object-fit: contain; border-radius: 8px; background: #fff; }
+    .dialog-image { display: block; width: 100%; max-height: 420px; margin-top: 20px; padding: 14px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .dialog-image[hidden] { display: none; }
+    /* Extra photos for one product (e.g. gift pack): click a thumbnail to show it large */
+    .dialog-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .dialog-thumbs[hidden] { display: none; }
+    .dialog-thumbs button { width: 84px; height: 84px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+    .dialog-thumbs button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px #a87b3733; }
+    .dialog-thumbs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .dialog-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+    .card h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 500; line-height: 1.3; }
+    /* Card tags use plain inline-block flow (not a wrapping flex row) so every browser,
+       including Safari, measures the card height correctly and tags never spill outside the card */
+    .card h2 { overflow-wrap: break-word; }
+    .card > * { flex-shrink: 0; } /* stops Safari from squeezing card content below its real height */
+    .card-categories { display: block; margin-top: 14px; }
+    .card-categories .tag { display: inline-block; max-width: 100%; margin: 0 6px 6px 0; vertical-align: top; }
+    .tag { padding: 4px 8px; border-radius: 8px; background: var(--accent-soft); color: #72572f; font-size: 10px; line-height: 1.3; }
+    .card-code { margin-top: auto; padding-top: 11px; color: var(--muted); font-size: 11px; }
+    .product-dialog { width: min(640px, calc(100vw - 32px)); max-height: min(82vh, 760px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 24px 80px #18150f30; }
+    .product-dialog::backdrop { background: #211f1ccc; backdrop-filter: blur(3px); }
+    .dialog-inner { padding: clamp(22px, 5vw, 34px); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .dialog-head h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(25px, 5vw, 34px); font-weight: 400; line-height: 1.15; }
+    .dialog-close { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--muted); font-size: 22px; cursor: pointer; }
+    .dialog-categories { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+    .dialog-details { display: grid; gap: 16px; margin: 24px 0 0; }
+    .dialog-details div { padding-top: 12px; border-top: 1px solid var(--line); }
+    .dialog-details dt { margin-bottom: 5px; color: #89847a; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .dialog-details dd { margin: 0; color: #4d4a43; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+    /* About section below the products */
+    .about { max-width: 640px; margin: 56px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+    .about h2 { margin: 0 0 10px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .about p { margin: 0 0 10px; color: #4d4a43; font-size: 14px; line-height: 1.65; }
+    .about-link { font-size: 13px; }
+    .about a { color: #7a5622; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .about a:hover { color: var(--ink); }
+    .about a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+    .empty { grid-column: 1 / -1; padding: 52px 20px; border: 1px dashed #d9d2c7; border-radius: 10px; color: var(--muted); text-align: center; }
+    .mobile-filter { display: none; }
+    @media (max-width: 760px) {
+      .sidebar { position: static; width: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 20px; }
+      .brand { margin-bottom: 20px; }
+      .filter-group { padding: 15px 0 11px; }
+      main { margin-left: 0; padding: 32px 20px 48px; }
+      .topline { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+      .result-count { padding: 0; }
+      .gallery { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+      .card { min-height: 130px; padding: 15px; }
+      .card h2 { font-size: 16px; }
+      .product-dialog { max-height: 88vh; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Product filters">
+      <div class="brand">
+        <div class="brand-mark">KRIFI</div>
+        <div class="brand-sub">Caffè · Product catalogue</div>
+      </div>
+      <div class="filter-top">
+        <h2>Filter products</h2>
+        <button class="clear" id="clear-filters" type="button">Clear all</button>
+      </div>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
+      </div>
+      <section class="filter-group" aria-labelledby="brand-heading">
+        <h3 id="brand-heading"><span>Brand</span><span class="group-count" id="brand-total"></span></h3>
+        <div id="brand-filters"></div>
+      </section>
+      <section class="filter-group" aria-labelledby="type-heading">
+        <h3 id="type-heading"><span>Product type</span><span class="group-count" id="type-total"></span></h3>
+        <div id="type-filters"></div>
+      </section>
+      <!-- Fixed order: Brand, Product type, Product Range always first; other lists follow -->
+      <section class="filter-group" aria-labelledby="section-heading">
+        <h3 id="section-heading"><span>Product Range</span><span class="group-count" id="section-total"></span></h3>
+        <div id="section-filters"></div>
+      </section>
+      <section class="filter-group" aria-labelledby="roast-heading">
+        <h3 id="roast-heading"><span>Roast level</span><span class="group-count" id="roast-total"></span></h3>
+        <div id="roast-filters"></div>
+        <p class="filter-note">Select categories from either list. Selections across lists are combined.</p>
+      </section>
+    </aside>
+    <main>
+      <header class="topline">
+        <div>
+          <p class="eyebrow">Krifi Caffè</p>
+          <h1>Product gallery</h1>
+        </div>
+        <div class="result-count" id="result-count" aria-live="polite"></div>
+      </header>
+      <div class="active-tags" id="active-tags" aria-live="polite"></div>
+      <section class="gallery" id="gallery" aria-label="Products"></section>
+      <!-- About: short brand note + website link -->
+      <section class="about" aria-labelledby="about-heading">
+        <h2 id="about-heading">About</h2>
+        <p>Krifi Caffè and Foggy Mug coffees are roasted by Torrefazione Caffè Krifi SpA in Ferrara, Italy, where Krifi has been roasting coffee since 1961. Each coffee quality is roasted separately, then blended and packed in Ferrara.</p>
+        <p class="about-link">Website: <a href="https://krifishop.com" target="_blank" rel="noopener noreferrer">krifishop.com</a></p>
+      </section>
+    </main>
+  </div>
+  <dialog class="product-dialog" id="product-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button class="dialog-close" id="dialog-close" type="button" aria-label="Close details">×</button>
+      </div>
+      <img class="dialog-image" id="dialog-image" alt="" hidden>
+      <div class="dialog-thumbs" id="dialog-thumbs" hidden></div>
+      <div class="dialog-categories" id="dialog-categories"></div>
+      <dl class="dialog-details" id="dialog-details"></dl>
+    </div>
+  </dialog>
+  <script>
+    // All product photos are stored inside this file (web-size JPEG copies, made 2026-12-13).
+    // Full-size originals and enhanced files stay in the product folders and in _krifishop/originals.
+    const imageData = {"Capsules/FOGGYMUG_Office_Capsules_TinyPotions-FAP-Compatible_TheCastle-Orlando-TheBike_Box100.png":"assets/images/267863a9f56f70539ea49df1571a1c576f310a706cd2f381baf98d50e4c4deda.jpg","Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png":"assets/images/ef813604b936f34081072ea953f20e9ce3bde72ec98480075419721c70a806e7.jpg","Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg":"assets/images/0c15c828bcf23f4961bfbb608a1b0215f85c6d9c0007bc5280f11b87eaeb8567.jpg","Capsules/KRIFI_Retail_Capsules_3015-3016-3017_Nespresso-Compatible_Espresso-Deca-SoloArabica_10pcs.png":"assets/images/a0e0da102fa609cd884c23012efbff0577c0a341fe2b0631c2e8e3334937c8c6.jpg","Capsules/KRIFI_Retail_Capsules_3026-3027-3028_AModoMio-Compatible_Espresso-SoloArabica-Deca_16pcs.png":"assets/images/dc2c519aa0e0c9b5c531cdba67e5d2eca9c21957cbfc86d57ba7036b7cc567a0.jpg","Drink powder/KRIFI_Complementary_DrinkPowder_3025_CoffeeCream_330g.png":"assets/images/fcd41e74fb0b58f627808f0ef0c5b8b506134ba8b428679d8dc4d1ab5a4e0f38.jpg","Drink powder/KRIFI_Complementary_DrinkPowder_3025_CoffeeCream_330g_enhanced.jpeg":"assets/images/9bd09046c5bc8fff27ff5139e75092f6903f0b327199df5f53132a1cb59cda5e.jpg","Drink powder/KRIFI_Complementary_DrinkPowder_3076_Ciokri_500g.png":"assets/images/4dc4961e5f0795bcf44c44fbb4d16c8c33f38dbe70bc784bf56fe0b4503e794e.jpg","Drink powder/KRIFI_Complementary_DrinkPowder_3077_Ciokodrink_1kg.png":"assets/images/06f588d089a7b948fef84251e8d89c27704e2bf9f7ed4ef74f1445cb01b804fd.jpg","Drink powder/KRIFI_Complementary_DrinkPowder_3091_LemonSherbet_500g.png":"assets/images/e339f7db64e0c1899792e5d0f665e42172b62e6d738671db858ac3412ce28340.jpg","Drink powder/KRIFI_Complementary_DrinkPowder_3091_LemonSherbet_500g_enhanced.jpeg":"assets/images/385ee3f25c36f4168704ce5637f3fe295d5e52b34b631f2def3d94a2e4c7cd92.jpg","Ground coffee/FOGGYMUG_Retail_GroundCoffee_Orlando_Tin250g.png":"assets/images/9ed4f76f76dce81b9773ae41280443661559d515a74149e70484966d0a6e3bb1.jpg","Ground coffee/FOGGYMUG_Retail_GroundCoffee_Orlando_Tin250g_enhanced.jpeg":"assets/images/02142c38561ff118c83cf15d904afc55db1ca8e9ac0d89aca82c2984d909f102.jpg","Ground coffee/KRIFI_Retail_GroundCoffee_0704-3054_Eccellente-Moka_Bag500g-Tin250g.png":"assets/images/f8a02b2b42853383f76a6294194aa0408cf286902798fff331fa104c01eab99c.jpg","Ground coffee/KRIFI_Retail_GroundCoffee_0904-0907_KrifiMoka_500g-250g.png":"assets/images/5feea6a1eeb9d720ab15b25e6dd39647107dba2adfd20ae1af80c520252df703.jpg","Ground coffee/KRIFI_Retail_GroundCoffee_0904-0907_KrifiMoka_500g-250g_enhanced.jpeg":"assets/images/ebe22fffd0d00f728d4bc0bc47c816b5d967bdb1ec68e416b1c3adbac47523ce.jpg","Ground coffee/KRIFI_Retail_GroundCoffee_1002_KrifiMoka-GiftPack.png":"assets/images/20b86690d9cc7cbc2fa1629c24e2c8b972f265d263ac3b720e1870ce2c56015b.jpg","Machines/KRIFI_Complementary_Machines_BarleyGinsengMachine.png":"assets/images/6214df843d06e4403d46ed510cf3078fee918ef007bfb018c5b6d5d358201f5b.jpg","Machines/KRIFI_Complementary_Machines_CoffeeCreamMachine.png":"assets/images/3b111f1623a1698e38aac0a272880aa48966e40a59e77199e18fa09a2abfe06b.jpg","Machines/KRIFI_Complementary_Machines_HotChocolateMachine_3L-6L.png":"assets/images/61ab85dd286dab25ecb2d21cda503b3514a748a1d273011054a074c8c99a0587.jpg","Machines/KRIFI_Complementary_Machines_HotChocolateMachine_3L-6L_original-1x.png":"assets/images/38d0ae776829d09afabebdb2b367a97ea9fd574c0778941d59244a731cb69728.jpg","Machines/KRIFI_Complementary_Machines_LemonSherbetMachine.png":"assets/images/2e87875e6f062c40c25425e0ede6e7196365394656e8c0e11620be628e0d1fe7.jpg","Merchandise/FOGGYMUG_Merch_Merchandise_BarApron_Long-Short.png":"assets/images/ed1706406aba7a44bdceda8bf69dabc50033ca482e01dde4754b8427b02ae858.jpg","Merchandise/FOGGYMUG_Merch_Merchandise_CeramicCups_Espresso-Cappuccino-Mug.png":"assets/images/263d3513368ffb1398e055a5aa6d439099074a68a755257a9d7f79bb8788eed4.jpg","Merchandise/FOGGYMUG_Merch_Merchandise_CoffeeToGo_80-500ml.png":"assets/images/7062cce429e74a5efc03349d87cd70620004a12ef0c8d63b5db91e0d1ecdd735.jpg","Merchandise/FOGGYMUG_Merch_Merchandise_KraftPaperShopper_18x24cm.png":"assets/images/4e8b1d12be6122b96d07f9932cb9b7e3572e3fecabeb42a1701bf57765306bfd.jpg","Merchandise/FOGGYMUG_Merch_Merchandise_KraftPaperShopper_18x24cm_enhanced.jpeg":"assets/images/77cf15656c26afccfbb8f520c38f9d4bca1d695f47c0dabb51a4268ffb5e9672.jpg","Merchandise/FOGGYMUG_Merch_Merchandise_StopBadCupPins.png":"assets/images/7e7bbbafeb2e4096d35851d55e7c7de30b6357dccbdf141620eb9299e8af0892.jpg","Merchandise/KRIFI_Merch_Merchandise_01_EspressoCup-Saucer.png":"assets/images/eea05e851028e596d48e78d4bfc9a78c37d764022ccc1913c2c0076883d8cae0.jpg","Merchandise/KRIFI_Merch_Merchandise_01_EspressoCup-Saucer_original-1x.png":"assets/images/1c9e890ace2e345a288f8c0e4046d2a1fcb6bf50b050e3a92b5dd56b746475ee.jpg","Merchandise/KRIFI_Merch_Merchandise_02_DecafEspressoCup-Saucer.png":"assets/images/af567ef9c5d75a08d09ca1a9ae69d0a65f1d6571cb6f09651ccaf3560432ddf2.jpg","Merchandise/KRIFI_Merch_Merchandise_02_DecafEspressoCup-Saucer_original-1x.png":"assets/images/80f6f7bfcd50e2b16f0d4ca7eea21eac4da6128149f751e07dd11f434de08f12.jpg","Merchandise/KRIFI_Merch_Merchandise_03_CappuccinoCup-Saucer_enhanced.jpeg":"assets/images/e1f2acf05f7827c0158d5813a125912d030fa6a99dcc18c7be55377e11552ea0.jpg","Merchandise/KRIFI_Merch_Merchandise_03_CappuccinoCup-Saucer_original-1x.png":"assets/images/aa0298a47b9ab69dfc9d3777a9314cceab66fbd714687f17ec9ba2c898f784f2.jpg","Merchandise/KRIFI_Merch_Merchandise_04_CaffelatteCup-Saucer_enhanced.jpeg":"assets/images/bcab583641a413b9c666b9962e5a00a7a8e6a116fe1a662675f700dd5077260a.jpg","Merchandise/KRIFI_Merch_Merchandise_04_CaffelatteCup-Saucer_original-1x.png":"assets/images/4f0bfa22b560b779af1fbf208addc0cde763956c0b7d9a5fe4c566aece4f586f.jpg","Merchandise/KRIFI_Merch_Merchandise_05_CaffeinoGlass_85cc.png":"assets/images/6090a4a6231c5005c9f78892560aeb65b0f1e6cb2bbe49c34c5fb473d1e98615.jpg","Merchandise/KRIFI_Merch_Merchandise_05_CaffeinoGlass_85cc_original-1x.png":"assets/images/9394618e3e7ff25b08eda848280e9dc94d4b1b3f95d9337540b21baaf33374ca.jpg","Merchandise/KRIFI_Merch_Merchandise_06_KrifiGlass_33cl.png":"assets/images/fe4115057c04ffa69cadc038e4939bfd7764f8213cea17b8f0ef6609daf166da.jpg","Merchandise/KRIFI_Merch_Merchandise_07_TakeAwayMug_80-500ml.png":"assets/images/9ee763094f7d79616dce67352b1b828e80850b82d147a8b83419619ab1c7342e.jpg","Merchandise/KRIFI_Merch_Merchandise_08_Apron.png":"assets/images/bdedacd033a9c1d518b97b7c810ccc30d576fd4aa3ec235b94a1f77f27fac98d.jpg","Merchandise/KRIFI_Merch_Merchandise_09_HalfApron.png":"assets/images/7a0201195c3a5f48ec0976db3e56344483d7e713d236d9f70738aff4965e6670.jpg","Merchandise/KRIFI_Merch_Merchandise_10_BigCupSugarHolder.png":"assets/images/d00b5dab93c97b5a1494dc8aaa3630c9c8959da5c91cc8b4e38817e1dadf39a0.jpg","Merchandise/KRIFI_Merch_Merchandise_10_BigCupSugarHolder_original-1x.png":"assets/images/912b50b2d9a6e8c19cb4c1c3396970169bdfccdb9092a1418912bf0ad9eee6a0.jpg","Merchandise/KRIFI_Merch_Merchandise_11_SugarHolder.png":"assets/images/6cddba182b8d469b4c488c4229ce51d4b9c34fe3bd10e82ce15baddf17b0899a.jpg","Merchandise/KRIFI_Merch_Merchandise_12_NapkinHolder-Napkins.png":"assets/images/f4d7511e6f6b39a073be3f7ca721ee024a1f7ab7476abfaf96e355c99e253fae.jpg","Other single-serve drinks/KRIFI_Complementary_SingleServe_3003_DecafSachets_2x40.png":"assets/images/4e710dab26109379df7e8c39c2ce80deda51b6290162f4588fe51cb52e9c1360.jpg","Pods/FOGGYMUG_Office_Pods_SingleDosePods_TheCastle-Orlando-TheBike_Box150.png":"assets/images/ba8883e460120d53c9667954b5b5c58d56cfa21b0768f3c3721f286cb3c05589.jpg","Pods/KRIFI_Office_Pods_3024_OfficeKit_100pods.png":"assets/images/40acd69e76d864aba38b61cfc49de9b75d43f533a4d211df046c9f2292f5f5ff.jpg","Pods/KRIFI_Office_Pods_3045_EspressoPods_Box150.png":"assets/images/adb46b737dc108f160693b8767c921487530406ec47af2d4fa0b36240d5d9bc3.jpg","Pods/KRIFI_Office_Pods_3045_EspressoPods_Box150_enhanced.jpeg":"assets/images/59431bf253960ade8ce8f26a8505710958322688f1b7346e1fd4a0a986308e17.jpg","Pods/KRIFI_Retail_Pods_3001-3002_ESE-Pods_Espresso-Deca_25pcs.png":"assets/images/b1eb711d2a0e96d1d71df489a338cdd1fe0d04a2b812413351024260227fc632.jpg","Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown.png":"assets/images/9fb60a504d0d775a1c8a970af3f3bf9ce332eba4ae932924e4f8af6cf7d0621a.jpg","Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown_enhanced.jpeg":"assets/images/804c522706522a186fea1abf21140acc992ef4876983537bab4b15d3e08ac16d.jpg","Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3035_WhiteSugar_4g_enhanced.jpeg":"assets/images/17f0eea5eb0d85278e9a25e501efdafc0e32e71b2fe0086972c07313ced40acc.jpg","Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3035_WhiteSugar_4g_original-1x.png":"assets/images/378b4a7f46c9a835c929087918cefff527b3402a5f23e13607fbb637594e23c5.jpg","Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3036_BrownSugar_4g.png":"assets/images/692cd1e8c406934e728330e8ea614f2a1cdb72ac0ffde59d0ea84b9e6bcb51bf.jpg","Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3056_Dolcesi-Sweetener_250pcs.png":"assets/images/c64ddb367da80bc2844e25eea44be368a2ee03c66de182fb24d96ab7a2a9a927.jpg","Whole beans/FOGGYMUG_HoReCa_WholeBeans_Orlando_1kg.png":"assets/images/4d95aa02029c3ed2dd1af3ffc2fdb29bea48cbf43d1a2b033508cfa7d7a4dabd.jpg","Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheBike_1kg.png":"assets/images/f43067088b7c48f7d25ff5102c813ab75c2fa6fde3aea1fc11df51000fd556c4.jpg","Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheBike_1kg_enhanced.jpeg":"assets/images/a5773b094aa70196a67c4ef8d04abbc57ea72ba68764f30649ee4129b3f691f1.jpg","Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheCastle_1kg.png":"assets/images/a2983dc37f8ced718db121f29fae7cf9ac89ec1f6a841d6a7bf8bb500df64370.jpg","Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheCastle_1kg_enhanced.jpeg":"assets/images/7f537165f9b83cbcd5d41188dc60938c5ed4083f1f341550688efacfaf62d28f.jpg","Whole beans/FOGGYMUG_Retail_WholeBeans_Orlando_Tin250g.png":"assets/images/68e9714e6dfc834be20a18f01abe70e60b2373010bda1473d276de6df6f3e34c.jpg","Whole beans/FOGGYMUG_Retail_WholeBeans_Orlando_Tin250g_enhanced.jpeg":"assets/images/96bbeb34932e58062a2de9e993a8691bd91ca5469c404ba64aaa62daed26fe72.jpg","Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-Colombia-MedellinSupremo_500g.png":"assets/images/7b38dad1d17a93c774d0a752fdae1c6f243fbb421cb84f158062c7414317e34f.jpg","Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-Cuba-SerranoSuperior_500g.png":"assets/images/fbca3fa319e594beac792d4e93fb6d81820b25e509ce733b61304a4aed021822.jpg","Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-Guatemala-Huehuetenango_500g.png":"assets/images/d2f68e712fe7f21bac27e4cbe3845ac7ed44585a08d26da75d33e96d0bf377d5.jpg","Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-India-PlantationMysoreNuggets_500g.png":"assets/images/7db438f7228e667cc95b42bc05875cf4fdc5af9050ccc54897ed06013ad8d3b0.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0102_SuperBarSelected_1kg.png":"assets/images/3ea1e585bb8af43c83d9293ab6d305718c012391b7a7410460487b9cab41a1a3.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0102_SuperBarSelected_1kg_enhanced.jpeg":"assets/images/29897327dc67ce412df6b07c79d72eac4bd9dfbcbb5eeec0a5876bc7aa95c482.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0202_1961_1kg.png":"assets/images/3c6d3640c3dca80730ce70b735a350c3e701e9e2ce272f9d147034f72052aefa.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0302_ExtraBar_1kg.png":"assets/images/4b62e55e1eb026965fb86235c600b40a6b6f8818b445e2a4fc5d1c0b361af06b.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0402_GranBar_1kg.png":"assets/images/1f188428c255340e0f2118891888e3f2607d663aeadbf33fa450d4279c9d5089.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0402_GranBar_1kg_enhanced.jpeg":"assets/images/62fe2f69c6f30975751916148955d4868a3ce16785e955d5e71bcb5e206a2dac.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0603_CuoreCalmo-Decaf_500g.png":"assets/images/7253400b60e4dab8fca846e1391d3a6dedd35c76466e19a47768e5c94fc75de5.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0603_CuoreCalmo-Decaf_500g_enhanced.jpeg":"assets/images/efe86013602eacbc636d350149eb159a54226bf86b7c5455c1e72522fa706d8f.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg.png":"assets/images/becf6e728c54e6922d4d1f5adf8a2a2c82f2db0777d87268b8b28f9c85459052.jpg","Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg_enhanced.jpeg":"assets/images/b1289a688797d20e702fbce7fcb3625649e0365fbe4aae56511fe53694be19aa.jpg","Whole beans/KRIFI_Office_WholeBeans_1702_DA-Vending_1kg.png":"assets/images/7019cae5d9b6ee3237d90ad486580b86a3d4a513e84bff9b680ca01ba0801e76.jpg","Whole beans/KRIFI_Office_WholeBeans_1702_DA-Vending_1kg_enhanced.jpeg":"assets/images/3b0912ff78ca21eb55d9af7d7b2941eddffe2b6252121fe58b07075527d4c040.jpg","Whole beans/KRIFI_Office_WholeBeans_1802_DA-Extra-Vending_1kg.png":"assets/images/93f279ed1e48d1fdca650ed797b172618f164fa600e211bfe9266af1e31f679f.jpg","Whole beans/KRIFI_Office_WholeBeans_1802_DA-Extra-Vending_1kg_enhanced.jpeg":"assets/images/f928bf28b90cb1d0110beff7a64cc3ad545d114a606542c56be7507bb31afc00.jpg","Whole beans/KRIFI_Retail_WholeBeans_0703-3055_Eccellente_Bag500g-Tin250g.png":"assets/images/f8a02b2b42853383f76a6294194aa0408cf286902798fff331fa104c01eab99c.jpg","Whole beans/KRIFI_Retail_WholeBeans_0903_KrifiGrani_500g.png":"assets/images/e81ef623b3b735755d6d7373ed058833ffd25a7e0296ac7178ea87056cb6b0d2.jpg","Whole beans/KRIFI_Retail_WholeBeans_0903_KrifiGrani_500g_enhanced.jpeg":"assets/images/120c9c6dd11cb486043baed3604d21ee122ec2265c8d7733e96644e5ffed689c.jpg","_krifishop/originals/2022-10_10-caps-ESPRESSO.jpg":"assets/images/295bf2e1e2a83dfe1c95af57789dc6dae05018c76df63f8ddcee2e59f92f0157.jpg","_krifishop/originals/2022-10_10-caps-arabica-11.jpg":"assets/images/6e1abec1322a691c17fa67414b194c302e29881a69ac42851a2fb4bcc087c807.jpg","_krifishop/originals/2022-10_10-caps-deca.jpg":"assets/images/23a7c3d0b47e9bc7586eebd76d07de2ae591611c1a494ed075afac94c220f11e.jpg","_krifishop/originals/2022-10_171004_krifi_cialde_pack_espresso_web.jpg":"assets/images/3f674435fe99b2c40f74e7328ad5bd6571704ef062b01b550c71fa1933f29850.jpg","_krifishop/originals/2022-10_190620_krifi_cialda_3D-scaled-1.jpg":"assets/images/c960d8545da8288b9f2823967be41271b70bb360fe8450b95c87940a0ebaa272.jpg","_krifishop/originals/2022-10_1961-Fronte-1kg-1.jpg":"assets/images/2e9d59043dc303041dc2819e6b6411c9e4aa195437aa161d02ed3c9cb471990a.jpg","_krifishop/originals/2022-10_Schermata-2019-11-25-alle-10.28.14.png":"assets/images/6f065bf3414b9a1a7168a04e4105e9eb87d694b75341c2df600c89857a6558f6.jpg","_krifishop/originals/2022-10_TAZZA-CAFFE-KRIFI_new-copia.jpg":"assets/images/47112e2632f780239a68d73b4620cf27f114d5e3f388b1eb2a441697a87e0ff8.jpg","_krifishop/originals/2022-10_TAZZA-CAPP-KRIFI_new-copia.jpg":"assets/images/9a56d098ec47fb7f26128dd19fec139c6cb7e975f44d044d73454cca6f65331f.jpg","_krifishop/originals/2022-10_arabica.jpg":"assets/images/4b4cf7cd6b86ef67febc0ce36a15fbfe4e601be7ab2c9d918aa7680a66191dc9.jpg","_krifishop/originals/2022-10_cuore-1kg-2-1.jpg":"assets/images/2d1524271eedac5b29920f4e10230a6b09ce55badb7c50c17f9131e4bf6576ee.jpg","_krifishop/originals/2022-10_deca40.jpg":"assets/images/34e93c24a8662f7a45b38333634a8ee882f7d6e3ae5f87734336ec860b7c9641.jpg","_krifishop/originals/2022-10_espresso.jpg":"assets/images/a84bd7e1797fc38c11f6f792d720f10b3f5993d579fee44c2f05c5c840ee4fa7.jpg","_krifishop/originals/2022-10_extra-1kg-1.jpg":"assets/images/e1f55ce48514f66fe549197ea4eeb6e725dc1b7470a4eea461c06195ff53b06b.jpg","_krifishop/originals/2022-10_green-1kg-1.jpg":"assets/images/17a85b7956a8989e4136021050f2053268afac09ffafd7d588290217cdacc47d.jpg","_krifishop/originals/2022-10_krifi-CARTONE-150-cialde.jpg":"assets/images/25d0d8b114c29e535841ed80d370fbffcdeea2164b0f0b2be20bd1ef40ef3c00.jpg","_krifishop/originals/2022-10_krifi-CARTONE-150-cialdeKIT-accessori.png":"assets/images/0b28479604aef2be6b09080e86e75b893ca88334e1c45a14649edeab7a62b952.jpg","_krifishop/originals/2022-10_super-1kg-2.jpg":"assets/images/5c4fe2beadc4819ff4051eacf76560575cd9e3166afd738f87e2603a692fa3dd.jpg","_krifishop/originals/2023-05_CIALDE-FOGGY-orlando.png":"assets/images/950aeb51fda77fa2c7fe954ba68c0479f22672f7e922167d5334edc7ecee0744.jpg","_krifishop/originals/2023-05_Capsula-FAP-DECA-100-1.png":"assets/images/4fa7e7f922846d3b5c3331eb8f784bff541f07f54f128db5b462966475418765.jpg","_krifishop/originals/2023-05_Capsula-FAP-DECA-100.png":"assets/images/977066c0dc76928bcfb5a574fe4370c0a6319d38b66e72434c544ec58368c901.jpg","_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-DECA-1.png":"assets/images/fb2647df85729ab8b1005beb2cda1616643d45715758c3761a6a113c98b7938f.jpg","_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-Espresso-5.png":"assets/images/d1142c7bfd631efbe67524a76c3d763c04a57eb79461d26511678d402ac6e491.jpg","_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-Solo-Arabica-4.png":"assets/images/b05e3cb67bbd8f19588fd4e65f4c790ff2221bf41a761fb656c23076c98150ec.jpg","_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Deca-1.png":"assets/images/e43323d1abf67c719a3f9c20c59d0686845ce5d378b3781baf0d655617f36717.jpg","_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Espresso-10-4.png":"assets/images/31d5c13fcaa9247ce3577fd904f3ac8d1df693202f351ba148d6257ccba88e6a.jpg","_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Solo-Arabica-3.png":"assets/images/0ca2b57c200655be48029a23c070573f491fe098ca70a8d8e3afd5338abe4199.jpg","_krifishop/originals/2023-05_Cialda-Krifi-Deca-25-2.png":"assets/images/36fb2db9cac43d57040c57239c7e655ba774b9f652d411f452adbbaa907a27e8.jpg","_krifishop/originals/2023-05_Cialda-Krifi-Espresso-25-1.png":"assets/images/1dae7b1081ef74fd798edc519e54d5d56e6a3f6b8f0a02ab8935d285b6dac114.jpg","_krifishop/originals/2023-05_Cialda-Krifi-Espresso-25-3.png":"assets/images/bb1c6068258c05986a8b50be5bc942822345b3941802b67be22b98392f244f44.jpg","_krifishop/originals/2023-05_ECCELLENTE-500g-OK.png":"assets/images/0f635977ee67f1630fa604e4a0231cd83bc9a871e27b12a656168104ceb6eee1.jpg","_krifishop/originals/2023-05_GRANI-1.png":"assets/images/ef5ab24b2a9a14ce625d2c944ffb9cf600392efce61a35b4484e77b8e702b3bb.jpg","_krifishop/originals/2023-05_GRANI-2.png":"assets/images/ff43776296f3c5cc5ec05a1cfbf1eacfb341e8eb3ad885bdea5dfa3a78ee7705.jpg","_krifishop/originals/2023-05_GRANI-3-1900x1900-1.jpg":"assets/images/ca6de76210757d597cc23f3e5334e245a6f68f9b256792dbc2715df592e7b32d.jpg","_krifishop/originals/2023-05_Krifi-pack-1.png":"assets/images/1348eacfba9421916e98bf3614d00468b95e3474279687c0fe99558713ff7d30.jpg","_krifishop/originals/2023-05_MACINATO-1.png":"assets/images/0c540ea507e596bba7382ae2719a9ad0f8acf25153f3e6cb0da7e118704a23bc.jpg","_krifishop/originals/2023-05_MACINATO-2.png":"assets/images/a22026eb99b1030c6b5380311e6688dfff1488c8a66ee0b2dc32045a78963004.jpg","_krifishop/originals/2023-05_MACINATO-3.png":"assets/images/ddc11c0f24c2df952374d4d835bbc2a4de80e686fda8c76ff201e0bc3b8f9e0b.jpg","_krifishop/originals/2023-05_MACINATO-4-1900x1900-1.jpg":"assets/images/75dd093c60d5bcca5394f38ffd0d908d66072a9d6b52cf4f69933f5478ee154a.jpg","_krifishop/originals/2023-05_MACINATO-4.png":"assets/images/6281403e52bfe9beb48a0569d3a8527358b0a488002fcb9601411298ec6a172c.jpg","_krifishop/originals/2023-05_MACINATO-5.png":"assets/images/7d430eabe160fbbc61b2f96cbd3c74e4a8d911839359e4cd9f97d23b2ddbfbf8.jpg","_krifishop/originals/2023-05_TAZZINA-CAPPUCCINO-FOGGY.png":"assets/images/654babeb8d9ac627ed7b7b7430e5868c38e5a6c0b58039059c22eb710ab8b722.jpg","_krifishop/originals/2023-05_TAZZINA-CAPPUCCINO-KRIFI.png":"assets/images/d20d38d408131edc18c52b42829fe3bda22f9963e916a7b938e26bb117308911.jpg","_krifishop/originals/2023-05_TAZZINA-ESPRESSO-FOGGY.png":"assets/images/40e775d8e2d99136598d2033377b60739db4c84e5a1d728245ed2e985af72fe6.jpg","_krifishop/originals/2023-05_TAZZINA-ESPRESSO-KRIFI.png":"assets/images/f0b8f9afca83ed136fbc9dd16346df412bafd5ed134c4a5a28dcc75bd2379771.jpg","_krifishop/originals/2023-05_krifi-CARTONE-100-capsule-compatibili-FAP.png":"assets/images/bef6be954a154b738ee9325497c7de414ca6d312c4dca2b9b6bc6e0028f21e80.jpg","_krifishop/originals/2023-05_krifi2.png":"assets/images/cc1916f66ce700b9bc97c505c26af4848a8b9c15a3404789a8f5601539bbd0a2.jpg","_krifishop/originals/2023-06_CAPSULE-foggy-the-bike.png":"assets/images/d4d73ac8cb800d7462b29c9e54a29768642a337f0262cd7fa1d8e333d52fde67.jpg","_krifishop/originals/2023-06_GRANI-1-1.png":"assets/images/1685f3f0718b01786df1924a8f1055c3c823db78d1c9900e2b2538f749f2a650.jpg","_krifishop/originals/2023-06_GRANI-2-1.png":"assets/images/3eef28a7fcc27cbac17d4c6dd6d3741eaf97419e419fc1bf2131e85425a50f67.jpg","_krifishop/originals/2023-06_GRANI-3-1.png":"assets/images/4912c497ad436fa23be03c9a9d83c2a3a3153cf3383d356fb980ea99387ce298.jpg","_krifishop/originals/2023-06_GRANI-4-1.png":"assets/images/e66a614e5fdb7ddc22f31bcfa0b895c96a40f20e2d013d55da4c51032e6f01e0.jpg","_krifishop/originals/2023-06_capsule-foggy-ORLANDO.png":"assets/images/664d1ca2f724ae1a0f583310ac619701c15c10586e662268b821fbf35014e372.jpg","_krifishop/originals/2023-06_capsule-foggy-THE-CASTLE.png":"assets/images/2e96d15d50431811e7a2c9bca75bcbdefd91970d343a30677e76f78f0a1f5452.jpg","_krifishop/originals/2023-06_cialde-foggy-TH-CASTLE.png":"assets/images/e4cc1b0ea5a950a437e1ab139dabc03fbb71483408be15c78a2eecdd75e7f137.jpg","_krifishop/originals/2023-06_cialde-foggy-THE-BIKE.png":"assets/images/d588afae41f505d57eba61c19b665bb0f30f2605a9af3aa8985be0893cafcb64.jpg","_krifishop/originals/2024-05_PACK-FOGGY-ORLANDO.png":"assets/images/5ff0c5dd6dd25b746d2ee551ec4c324a3b055b874976046e69a387ba69f0d7ef.jpg","_krifishop/originals/2024-05_PACK-FOGGY-THE-BIKE.png":"assets/images/8bf187797ea1f7fad1a499f2aefcb156551a9340e4cc9ab12f2ec1a3f492386b.jpg","_krifishop/originals/2024-05_PACK-FOGGY-THE-CASTLE.png":"assets/images/d9875bd14563c838bf962ab2761147668787a0348dd0da6d50f2b35291d817cf.jpg","_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png":"assets/images/ed2879dbd65ac0db15e724170d77b050b070905eb1c881451dd53c065eb788fe.png","_placeholders/PLACEHOLDER_Photo-Coming-Soon.png":"assets/images/00ced2a977341cbd88f79aee90f8bf21fd13fa54869caed38bf24015c424259a.png"};
+    const imgSrc = path => imageData[path] || path;
+  </script>
+  <script>
+    const productTypes = [
+      "Whole beans", "Merchandise", "Capsules", "Ground coffee", "Pods",
+      "Drink powder", "Machines", "Sugar and sweetener", "Other single-serve drinks"
+    ];
+    const brands = ["Krifi Caffe", "Foggy Mug"];
+    const catalogueSections = [
+      "Blends for Ho.Re.Ca", "Retail products", "Office products",
+      "Complementary products", "Merchandising"
+    ];
+
+    // Each card contains only the product name; category data powers the sidebar filters.
+    const products = [
+      {
+            "name": "Super Bar Selected",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0102"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "70% Arabica, 30% Robusta (owner, 2026-11-22)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Created in 1961; described as a balanced blend of body, aroma, and sweetness, reflecting the experience of Krifi's master roasters."
+                  },
+                  {
+                        "label": "Sensory profile shown in catalog",
+                        "value": "Aroma 4/5, body 5/5, acidity 2.5/5, sweetness 4/5 (counting filled and half-filled icons)."
+                  },
+                  {
+                        "label": "Origin mark",
+                        "value": "Made in Ferrara."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0102_SuperBarSelected_1kg_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0102_SuperBarSelected_1kg.png",
+                  "_krifishop/originals/2022-10_super-1kg-2.jpg"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0102_SuperBarSelected_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0102_SuperBarSelected_1kg.png": "Original catalogue image",
+                  "_krifishop/originals/2022-10_super-1kg-2.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "1961",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0202"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "100% Arabica (owner, 2026-11-22; catalogue: Arabica from Central America and Brazil)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Arabica coffees from Central America and Brazil. The roast emphasizes a mild body and fine acidity. Caffeine content is below 1.5%."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0202_1961_1kg.png",
+            "beans": [
+                  "100% Arabica"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2022-10_1961-Fronte-1kg-1.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2022-10_1961-Fronte-1kg-1.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Gran Bar",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0402"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "80% Arabica, 20% Robusta (owner, 2026-11-22)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Strong but balanced, with toasted-bread and hazelnut notes, a full body, and a lingering aftertaste. Recommended for Italian cappuccino."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0402_GranBar_1kg_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0402_GranBar_1kg.png",
+                  "_krifishop/originals/2022-10_green-1kg-1.jpg"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0402_GranBar_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0402_GranBar_1kg.png": "Original catalogue image",
+                  "_krifishop/originals/2022-10_green-1kg-1.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Extra Bar",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0302"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Dark (Krifi catalogue: \"a higher degree of roasting\")"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "50% Arabica, 50% Robusta (owner, 2026-11-22)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "More intensely roasted for a full, enveloping taste, with caramel and dark-chocolate notes described as typical of Indian coffees."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0302_ExtraBar_1kg.png",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Dark"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2022-10_extra-1kg-1.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2022-10_extra-1kg-1.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Eccellente",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0702"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Central American Arabica with a small percentage of Asian Robusta; intense and enveloping, with full body, strong aroma, a long aftertaste, and almond and chocolate notes."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg.png",
+                  "_krifishop/originals/2022-10_Schermata-2019-11-25-alle-10.28.14.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg.png": "Original catalogue image",
+                  "_krifishop/originals/2022-10_Schermata-2019-11-25-alle-10.28.14.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Cuore Calmo Decaffeinato",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0603"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Decaffeinated Arabica and Robusta blend. Caffeine content does not exceed 0.10%."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0603_CuoreCalmo-Decaf_500g_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0603_CuoreCalmo-Decaf_500g.png",
+                  "_krifishop/originals/2022-10_cuore-1kg-2-1.jpg"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0603_CuoreCalmo-Decaf_500g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0603_CuoreCalmo-Decaf_500g.png": "Original catalogue image",
+                  "_krifishop/originals/2022-10_cuore-1kg-2-1.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "D.A. Super Crema",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "To be confirmed (1702 or 1802)"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "30% Arabica, 70% Robusta"
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Temporary photo: Eccellente 1 kg bag, until the D.A. Super Crema photo is available"
+                  }
+            ],
+            "image": "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg_enhanced.jpeg": "Temporary photo: Eccellente 1 kg bag (enhanced)",
+                  "Whole beans/KRIFI_HoReCa_WholeBeans_0702_Eccellente_1kg.png": "Temporary photo: Eccellente 1 kg bag (original)"
+            }
+      },
+      {
+            "name": "Eccellente — Whole Beans",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product codes",
+                        "value": "0703 (500 g bag); 3055 (250 g tin)"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Espresso whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "Eccellente blend: Central American Arabica with a small share of Asian Robusta (from the Eccellente page; the retail page gives no ratio)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Full-bodied, aromatic blend with a long aftertaste and almond and chocolate notes; intended for coffee breaks and after-meal coffee."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_Retail_WholeBeans_0703-3055_Eccellente_Bag500g-Tin250g.png",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Krifi-pack-1.png",
+                  "_krifishop/originals/2023-05_GRANI-3-1900x1900-1.jpg",
+                  "_krifishop/originals/2023-05_GRANI-2.png",
+                  "_krifishop/originals/2023-05_ECCELLENTE-500g-OK.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Krifi-pack-1.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_GRANI-3-1900x1900-1.jpg": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_GRANI-2.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_ECCELLENTE-500g-OK.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Eccellente — Moka Ground",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Ground coffee"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product codes",
+                        "value": "0704 (500 g bag); 3054 (250 g tin)"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Ground coffee for moka"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "The same Eccellente blend, prepared for moka: full-bodied and aromatic, with a long aftertaste and almond and chocolate notes."
+                  }
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Ground coffee/KRIFI_Retail_GroundCoffee_0704-3054_Eccellente-Moka_Bag500g-Tin250g.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_MACINATO-2.png",
+                  "_krifishop/originals/2023-05_MACINATO-1.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_MACINATO-2.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_MACINATO-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Caffè Krifi Grani",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "0903"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g; roasted whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "A blend for making café-style coffee at home; described as a unique blend for a pleasant coffee break."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_Retail_WholeBeans_0903_KrifiGrani_500g_enhanced.jpeg",
+            "beans": [
+                  "Composition not stated"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_Retail_WholeBeans_0903_KrifiGrani_500g.png",
+                  "_krifishop/originals/2023-05_GRANI-1.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_Retail_WholeBeans_0903_KrifiGrani_500g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_Retail_WholeBeans_0903_KrifiGrani_500g.png": "Original catalogue image",
+                  "_krifishop/originals/2023-05_GRANI-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Caffè Krifi Moka",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Ground coffee"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product codes",
+                        "value": "0904 (500 g ground); 0907 (250 g ground); 1002 (gift-pack code shown in catalog)"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Roasted, ground coffee for moka; also available in a gift pack"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Described as a blend for a restorative coffee break at home."
+                  }
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Ground coffee/KRIFI_Retail_GroundCoffee_0904-0907_KrifiMoka_500g-250g_enhanced.jpeg",
+            "moreImages": [
+                  "Ground coffee/KRIFI_Retail_GroundCoffee_0904-0907_KrifiMoka_500g-250g.png",
+                  "Ground coffee/KRIFI_Retail_GroundCoffee_1002_KrifiMoka-GiftPack.png",
+                  "_krifishop/originals/2023-05_MACINATO-5.png",
+                  "_krifishop/originals/2023-05_MACINATO-4-1900x1900-1.jpg",
+                  "_krifishop/originals/2023-05_MACINATO-4.png"
+            ],
+            "imageLabels": {
+                  "Ground coffee/KRIFI_Retail_GroundCoffee_0904-0907_KrifiMoka_500g-250g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Ground coffee/KRIFI_Retail_GroundCoffee_0904-0907_KrifiMoka_500g-250g.png": "Original catalogue image",
+                  "Ground coffee/KRIFI_Retail_GroundCoffee_1002_KrifiMoka-GiftPack.png": "Original catalogue image",
+                  "_krifishop/originals/2023-05_MACINATO-5.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_MACINATO-4-1900x1900-1.jpg": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_MACINATO-4.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Nespresso-Compatible Capsules — Espresso",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3015"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "52 g case; 10 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "Nespresso-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Italian-style espresso made from selected coffees from Central America and India."
+                  }
+            ],
+            "systems": [
+                  "Nespresso compatible"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Retail_Capsules_3015-3016-3017_Nespresso-Compatible_Espresso-Deca-SoloArabica_10pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Espresso-10-4.png",
+                  "_krifishop/originals/2022-10_10-caps-ESPRESSO.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Espresso-10-4.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_10-caps-ESPRESSO.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Nespresso-Compatible Capsules — Deca",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3016"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "52 g case; 10 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "Nespresso-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Decaffeinated espresso made from selected coffee qualities. The catalog does not state a caffeine percentage for this capsule."
+                  }
+            ],
+            "systems": [
+                  "Nespresso compatible"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Retail_Capsules_3015-3016-3017_Nespresso-Compatible_Espresso-Deca-SoloArabica_10pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Deca-1.png",
+                  "_krifishop/originals/2022-10_10-caps-deca.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Deca-1.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_10-caps-deca.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Nespresso-Compatible Capsules — Solo Arabica",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3017"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "52 g case; 10 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "Nespresso-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Premium blend of coffees from India and Central America with Brazilian coffees; fine acidity and caffeine below 1.5%."
+                  }
+            ],
+            "systems": [
+                  "Nespresso compatible"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Retail_Capsules_3015-3016-3017_Nespresso-Compatible_Espresso-Deca-SoloArabica_10pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Solo-Arabica-3.png",
+                  "_krifishop/originals/2022-10_10-caps-arabica-11.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Capsula-NESPRESSO-Krifi-Solo-Arabica-3.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_10-caps-arabica-11.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Lavazza A Modo Mio-Compatible Capsules — Espresso",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3026"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "120 g case; 16 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "Lavazza A Modo Mio-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi Italian-style espresso in single-serve capsules."
+                  }
+            ],
+            "systems": [
+                  "Lavazza A Modo Mio compatible"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Retail_Capsules_3026-3027-3028_AModoMio-Compatible_Espresso-SoloArabica-Deca_16pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-Espresso-5.png",
+                  "_krifishop/originals/2022-10_espresso.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-Espresso-5.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_espresso.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Lavazza A Modo Mio-Compatible Capsules — Solo Arabica",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3027"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "120 g case; 16 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "Lavazza A Modo Mio-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Premium blend of Indian and Central American coffees with Brazilian coffees; fine acidity and caffeine below 1.5%."
+                  }
+            ],
+            "systems": [
+                  "Lavazza A Modo Mio compatible"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Retail_Capsules_3026-3027-3028_AModoMio-Compatible_Espresso-SoloArabica-Deca_16pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-Solo-Arabica-4.png",
+                  "_krifishop/originals/2022-10_arabica.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-Solo-Arabica-4.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_arabica.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Lavazza A Modo Mio-Compatible Capsules — Deca",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3028"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "120 g case; 16 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "Lavazza A Modo Mio-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Decaffeinated espresso in single-serve capsules."
+                  }
+            ],
+            "systems": [
+                  "Lavazza A Modo Mio compatible"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Retail_Capsules_3026-3027-3028_AModoMio-Compatible_Espresso-SoloArabica-Deca_16pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-DECA-1.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Capsula-LAVAZZA-A-Modo-Mio-Krifi-DECA-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Espresso Pods",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3001"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "187.5 g case; 25 pods"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi espresso pods for home or office."
+                  }
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Pods/KRIFI_Retail_Pods_3001-3002_ESE-Pods_Espresso-Deca_25pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Cialda-Krifi-Espresso-25-1.png",
+                  "_krifishop/originals/2023-05_Cialda-Krifi-Espresso-25-3.png",
+                  "_krifishop/originals/2022-10_171004_krifi_cialde_pack_espresso_web.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Cialda-Krifi-Espresso-25-1.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_Cialda-Krifi-Espresso-25-3.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_171004_krifi_cialde_pack_espresso_web.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Deca Pods",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3002"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "187.5 g case; 25 pods"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Decaffeinated Krifi espresso pods; caffeine content does not exceed 0.10%."
+                  }
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Pods/KRIFI_Retail_Pods_3001-3002_ESE-Pods_Espresso-Deca_25pcs.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_Cialda-Krifi-Deca-25-2.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_Cialda-Krifi-Deca-25-2.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Box of 150 Espresso Pods",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3045"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,125 g box; 150 espresso pods"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi espresso pods supplied for office use."
+                  }
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Pods/KRIFI_Office_Pods_3045_EspressoPods_Box150_enhanced.jpeg",
+            "moreImages": [
+                  "Pods/KRIFI_Office_Pods_3045_EspressoPods_Box150.png",
+                  "_krifishop/originals/2022-10_krifi-CARTONE-150-cialde.jpg",
+                  "_krifishop/originals/2022-10_krifi-CARTONE-150-cialdeKIT-accessori.png",
+                  "_krifishop/originals/2022-10_190620_krifi_cialda_3D-scaled-1.jpg"
+            ],
+            "imageLabels": {
+                  "Pods/KRIFI_Office_Pods_3045_EspressoPods_Box150_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Pods/KRIFI_Office_Pods_3045_EspressoPods_Box150.png": "Original catalogue image",
+                  "_krifishop/originals/2022-10_krifi-CARTONE-150-cialde.jpg": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_krifi-CARTONE-150-cialdeKIT-accessori.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_190620_krifi_cialda_3D-scaled-1.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Kit of 100 Espresso Pods",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3024"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,500 g box"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Contents",
+                        "value": "100 single-serve pods, 100 espresso cups, 100 stirrers, and 100 sugar sachets."
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Office coffee-break kit with Krifi espresso."
+                  }
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Pods/KRIFI_Office_Pods_3024_OfficeKit_100pods.png"
+      },
+      {
+            "name": "FAP-Compatible Capsules — Espresso",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3043"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "700 g box; 100 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System / Lavazza Espresso Point-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi espresso in a capsule format for compatible office machines."
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg",
+            "moreImages": [
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png",
+                  "_krifishop/originals/2023-05_krifi-CARTONE-100-capsule-compatibili-FAP.png",
+                  "_krifishop/originals/2023-05_krifi2.png"
+            ],
+            "imageLabels": {
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png": "Original catalogue image",
+                  "_krifishop/originals/2023-05_krifi-CARTONE-100-capsule-compatibili-FAP.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_krifi2.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "FAP-Compatible Capsules — Solo Arabica",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3044"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "700 g box; 100 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System / Lavazza Espresso Point-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi 100% Arabica blend in a capsule format for compatible office machines."
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg",
+            "moreImages": [
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png"
+            ],
+            "imageLabels": {
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "FAP-Compatible Capsules — Deca",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3051"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "700 g box; 100 capsules"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System / Lavazza Espresso Point-compatible"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi decaffeinated blend in a capsule format for compatible office machines."
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "image": "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg",
+            "moreImages": [
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png",
+                  "_krifishop/originals/2023-05_Capsula-FAP-DECA-100-1.png",
+                  "_krifishop/originals/2023-05_Capsula-FAP-DECA-100.png"
+            ],
+            "imageLabels": {
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Capsules/KRIFI_Office_Capsules_3043-3044-3051_FAP-Compatible_Espresso-SoloArabica-Deca_100pcs.png": "Original catalogue image",
+                  "_krifishop/originals/2023-05_Capsula-FAP-DECA-100-1.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2023-05_Capsula-FAP-DECA-100.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Caffè Krifi Vending — D.A.",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "1702"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "One of two blends designed for automatic vending systems; intended for a strong, full-bodied espresso."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_Office_WholeBeans_1702_DA-Vending_1kg_enhanced.jpeg",
+            "beans": [
+                  "Composition not stated"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_Office_WholeBeans_1702_DA-Vending_1kg.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_Office_WholeBeans_1702_DA-Vending_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_Office_WholeBeans_1702_DA-Vending_1kg.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Caffè Krifi Vending — D.A. Extra",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "1802"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g; whole beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "One of two blends designed for automatic vending systems; intended for a strong, full-bodied espresso."
+                  }
+            ],
+            "image": "Whole beans/KRIFI_Office_WholeBeans_1802_DA-Extra-Vending_1kg_enhanced.jpeg",
+            "beans": [
+                  "Composition not stated"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "moreImages": [
+                  "Whole beans/KRIFI_Office_WholeBeans_1802_DA-Extra-Vending_1kg.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/KRIFI_Office_WholeBeans_1802_DA-Extra-Vending_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/KRIFI_Office_WholeBeans_1802_DA-Extra-Vending_1kg.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Deca Coffee Sachets",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Other single-serve drinks"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3003"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "Box of 2 × 40 sachets"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Decaffeinated coffee; caffeine content does not exceed 0.10%. Preparation method is not specified in the catalog."
+                  }
+            ],
+            "image": "Other single-serve drinks/KRIFI_Complementary_SingleServe_3003_DecafSachets_2x40.png",
+            "moreImages": [
+                  "_krifishop/originals/2022-10_deca40.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2022-10_deca40.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "White Sugar",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Sugar and sweetener"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3035"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Individual 4 g sachets"
+                  }
+            ],
+            "image": "Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3035_WhiteSugar_4g_enhanced.jpeg",
+            "moreImages": [
+                  "Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3035_WhiteSugar_4g_original-1x.png"
+            ],
+            "imageLabels": {
+                  "Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3035_WhiteSugar_4g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3035_WhiteSugar_4g_original-1x.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Brown Sugar",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Sugar and sweetener"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3036"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Individual 4 g sachets"
+                  }
+            ],
+            "image": "Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3036_BrownSugar_4g.png"
+      },
+      {
+            "name": "Dolcesì",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Sugar and sweetener"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3056"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Box of 250 sachets"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Table sweetener based on sodium cyclamate and acesulfame K; 3.9 kcal as stated in the catalog."
+                  }
+            ],
+            "image": "Sugar and sweetener/KRIFI_Complementary_SugarSweetener_3056_Dolcesi-Sweetener_250pcs.png"
+      },
+      {
+            "name": "Coffee Cream",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Drink powder"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3025"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "330 g bag"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Semi-prepared powder for professional creamy iced coffee, with small ice particles."
+                  }
+            ],
+            "image": "Drink powder/KRIFI_Complementary_DrinkPowder_3025_CoffeeCream_330g_enhanced.jpeg",
+            "moreImages": [
+                  "Drink powder/KRIFI_Complementary_DrinkPowder_3025_CoffeeCream_330g.png"
+            ],
+            "imageLabels": {
+                  "Drink powder/KRIFI_Complementary_DrinkPowder_3025_CoffeeCream_330g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Drink powder/KRIFI_Complementary_DrinkPowder_3025_CoffeeCream_330g.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Lemon Sherbet",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Drink powder"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3091"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g bag"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Powder preparation for lemon-flavoured sherbet."
+                  }
+            ],
+            "image": "Drink powder/KRIFI_Complementary_DrinkPowder_3091_LemonSherbet_500g_enhanced.jpeg",
+            "moreImages": [
+                  "Drink powder/KRIFI_Complementary_DrinkPowder_3091_LemonSherbet_500g.png"
+            ],
+            "imageLabels": {
+                  "Drink powder/KRIFI_Complementary_DrinkPowder_3091_LemonSherbet_500g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Drink powder/KRIFI_Complementary_DrinkPowder_3091_LemonSherbet_500g.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Ciokrì",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Drink powder"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3076"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g tin"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Powder for an extra-thick chocolate-flavoured drink."
+                  }
+            ],
+            "image": "Drink powder/KRIFI_Complementary_DrinkPowder_3076_Ciokri_500g.png"
+      },
+      {
+            "name": "Ciokodrink",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Drink powder"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Product code",
+                        "value": "3077"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g bag"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Soluble chocolate-flavoured drink powder specifically for vending systems."
+                  }
+            ],
+            "image": "Drink powder/KRIFI_Complementary_DrinkPowder_3077_Ciokodrink_1kg.png"
+      },
+      {
+            "name": "Barley Pods",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Barley drink in pod format; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "image": "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "Soluble Barley",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Drink powder"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Soluble barley drink; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "image": "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "Soluble Ginseng",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Drink powder"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Soluble ginseng drink; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "image": "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "FAP-Compatible Barley Capsules",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Barley drink capsules; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "image": "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "FAP-Compatible Ginseng Capsules",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Ginseng drink capsules; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "image": "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "FAP-Compatible Chocolate Capsules",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Chocolate drink capsules; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "image": "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "FAP-Compatible Tea Capsules",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Tea capsules; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "image": "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "FAP-Compatible Milk Capsules",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Catalog details",
+                        "value": "Milk capsules; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "image": "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_FAP-Compatible-Capsules.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "Tea Filters",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Other single-serve drinks"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Tea in filter format; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "image": "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "Chamomile Filters",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Other single-serve drinks"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Chamomile in filter format; the catalog does not specify code, pack size, or weight."
+                  },
+                  {
+                        "label": "Image",
+                        "value": "Placeholder until a product photo is available"
+                  }
+            ],
+            "image": "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png",
+            "imageLabels": {
+                  "_placeholders/PLACEHOLDER_Photo-Coming-Soon.png": "Placeholder: product photo not available yet"
+            }
+      },
+      {
+            "name": "Coffee Cream Machine",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Machines"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Machine offered for preparing coffee cream."
+                  }
+            ],
+            "image": "Machines/KRIFI_Complementary_Machines_CoffeeCreamMachine.png"
+      },
+      {
+            "name": "Lemon Sherbet Machine",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Machines"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Machine offered for preparing lemon sherbet."
+                  }
+            ],
+            "image": "Machines/KRIFI_Complementary_Machines_LemonSherbetMachine.png"
+      },
+      {
+            "name": "Hot Chocolate Machine",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Machines"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Hot chocolate dispenser; container available in 3 L or 6 L size."
+                  }
+            ],
+            "image": "Machines/KRIFI_Complementary_Machines_HotChocolateMachine_3L-6L.png",
+            "moreImages": [
+                  "Machines/KRIFI_Complementary_Machines_HotChocolateMachine_3L-6L_original-1x.png"
+            ]
+      },
+      {
+            "name": "Barley and Ginseng Machine",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Machines"
+            ],
+            "sections": [
+                  "Complementary products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Machine offered for barley and ginseng drinks."
+                  }
+            ],
+            "image": "Machines/KRIFI_Complementary_Machines_BarleyGinsengMachine.png"
+      },
+      {
+            "name": "Espresso Cup and Saucer",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded espresso cup with saucer."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_01_EspressoCup-Saucer.png",
+            "moreImages": [
+                  "Merchandise/KRIFI_Merch_Merchandise_01_EspressoCup-Saucer_original-1x.png",
+                  "_krifishop/originals/2023-05_TAZZINA-ESPRESSO-KRIFI.png",
+                  "_krifishop/originals/2022-10_TAZZA-CAFFE-KRIFI_new-copia.jpg"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_TAZZINA-ESPRESSO-KRIFI.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_TAZZA-CAFFE-KRIFI_new-copia.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Decaf Espresso Cup and Saucer",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded decaf espresso cup with saucer."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_02_DecafEspressoCup-Saucer.png",
+            "moreImages": [
+                  "Merchandise/KRIFI_Merch_Merchandise_02_DecafEspressoCup-Saucer_original-1x.png"
+            ]
+      },
+      {
+            "name": "Cappuccino Cup and Saucer",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded cappuccino cup with saucer."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_03_CappuccinoCup-Saucer_enhanced.jpeg",
+            "moreImages": [
+                  "Merchandise/KRIFI_Merch_Merchandise_03_CappuccinoCup-Saucer_original-1x.png",
+                  "_krifishop/originals/2023-05_TAZZINA-CAPPUCCINO-KRIFI.png",
+                  "_krifishop/originals/2022-10_TAZZA-CAPP-KRIFI_new-copia.jpg"
+            ],
+            "imageLabels": {
+                  "Merchandise/KRIFI_Merch_Merchandise_03_CappuccinoCup-Saucer_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Merchandise/KRIFI_Merch_Merchandise_03_CappuccinoCup-Saucer_original-1x.png": "Original catalogue image",
+                  "_krifishop/originals/2023-05_TAZZINA-CAPPUCCINO-KRIFI.png": "Official shop photo (krifishop.com)",
+                  "_krifishop/originals/2022-10_TAZZA-CAPP-KRIFI_new-copia.jpg": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Caffelatte Cup and Saucer",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded caffelatte cup with saucer."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_04_CaffelatteCup-Saucer_enhanced.jpeg",
+            "moreImages": [
+                  "Merchandise/KRIFI_Merch_Merchandise_04_CaffelatteCup-Saucer_original-1x.png"
+            ],
+            "imageLabels": {
+                  "Merchandise/KRIFI_Merch_Merchandise_04_CaffelatteCup-Saucer_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Merchandise/KRIFI_Merch_Merchandise_04_CaffelatteCup-Saucer_original-1x.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Krifi Caffeino Glass",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded 85 cc glass."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_05_CaffeinoGlass_85cc.png",
+            "moreImages": [
+                  "Merchandise/KRIFI_Merch_Merchandise_05_CaffeinoGlass_85cc_original-1x.png"
+            ]
+      },
+      {
+            "name": "Krifi Glass",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded 33 cl glass."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_06_KrifiGlass_33cl.png"
+      },
+      {
+            "name": "Takeaway Mug",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded mug; available in 80 ml, 200 ml, 350 ml, and 500 ml sizes."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_07_TakeAwayMug_80-500ml.png"
+      },
+      {
+            "name": "Stain-Resistant Apron",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Stain-resistant apron with a white Krifi logo."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_08_Apron.png"
+      },
+      {
+            "name": "Stain-Resistant Half Apron",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Stain-resistant half apron with a white Krifi logo."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_09_HalfApron.png"
+      },
+      {
+            "name": "Big Cup Sugar Holder",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Krifi-branded large cup sugar holder with saucer."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_10_BigCupSugarHolder.png",
+            "moreImages": [
+                  "Merchandise/KRIFI_Merch_Merchandise_10_BigCupSugarHolder_original-1x.png"
+            ]
+      },
+      {
+            "name": "Sugar Holder",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Counter and table holder for sugar sachets."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_11_SugarHolder.png"
+      },
+      {
+            "name": "Napkin Holder and Napkins",
+            "brands": [
+                  "Krifi Caffe"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog details",
+                        "value": "Counter and table napkin holder with Krifi-branded disposable napkins."
+                  }
+            ],
+            "image": "Merchandise/KRIFI_Merch_Merchandise_12_NapkinHolder-Napkins.png"
+      },
+      {
+            "name": "The Castle",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Bar blend"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g (2.2 lb); roasted whole coffee beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "100% Arabica"
+                  },
+                  {
+                        "label": "Origins",
+                        "value": "Brazil, Guatemala, Colombia, India, and Costa Rica"
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "Sweet and delicate, with refined acidity. The catalog describes a subtle acidity and long aftertaste, plus a sweet, round cup with velvety crema; the Ferrara castle inspired the blend."
+                  },
+                  {
+                        "label": "Caffeine",
+                        "value": "Less than 1.5%."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheCastle_1kg_enhanced.jpeg",
+            "beans": [
+                  "100% Arabica"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheCastle_1kg.png",
+                  "_krifishop/originals/2024-05_PACK-FOGGY-THE-CASTLE.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheCastle_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheCastle_1kg.png": "Original catalogue image",
+                  "_krifishop/originals/2024-05_PACK-FOGGY-THE-CASTLE.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Orlando",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Bar blend"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g (2.2 lb); roasted whole coffee beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "80% Arabica, 20% Robusta"
+                  },
+                  {
+                        "label": "Origins",
+                        "value": "Brazil, Guatemala, Costa Rica, Colombia, and India"
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "A delicate balance of aroma, body, and sweetness; recommended for traditional cappuccino. The blend’s story is inspired by the knight Orlando."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_HoReCa_WholeBeans_Orlando_1kg.png",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2024-05_PACK-FOGGY-ORLANDO.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2024-05_PACK-FOGGY-ORLANDO.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "The Bike",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Bar blend"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "1,000 g (2.2 lb); roasted whole coffee beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "60% Arabica, 40% Robusta"
+                  },
+                  {
+                        "label": "Origins",
+                        "value": "Brazil, Colombia, Guatemala, and India"
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "Full-bodied yet balanced, with a long-lasting aftertaste. The catalog presents it as an energetic coffee for throughout the day and tells a story of a magical bicycle."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheBike_1kg_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "horeca": [
+                  "Blends"
+            ],
+            "moreImages": [
+                  "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheBike_1kg.png",
+                  "_krifishop/originals/2024-05_PACK-FOGGY-THE-BIKE.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheBike_1kg_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/FOGGYMUG_HoReCa_WholeBeans_TheBike_1kg.png": "Original catalogue image",
+                  "_krifishop/originals/2024-05_PACK-FOGGY-THE-BIKE.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Orlando — Whole Beans",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Blends for retail"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "250 g (8.8 oz); roasted whole coffee beans"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  },
+                  {
+                        "label": "Catalog note",
+                        "value": "Marked “New” in the catalog."
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "80% Arabica, 20% Robusta"
+                  },
+                  {
+                        "label": "Origins",
+                        "value": "Brazil, Guatemala, Costa Rica, Colombia, and India"
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_Retail_WholeBeans_Orlando_Tin250g_enhanced.jpeg",
+            "beans": [
+                  "Blend (Arabica + Robusta)"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "moreImages": [
+                  "Whole beans/FOGGYMUG_Retail_WholeBeans_Orlando_Tin250g.png",
+                  "_krifishop/originals/2023-05_MACINATO-3.png"
+            ],
+            "imageLabels": {
+                  "Whole beans/FOGGYMUG_Retail_WholeBeans_Orlando_Tin250g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Whole beans/FOGGYMUG_Retail_WholeBeans_Orlando_Tin250g.png": "Original catalogue image",
+                  "_krifishop/originals/2023-05_MACINATO-3.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Orlando — Ground Coffee",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Ground coffee"
+            ],
+            "sections": [
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Blends for retail"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "250 g (8.8 oz); roasted and ground coffee"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  },
+                  {
+                        "label": "Catalog note",
+                        "value": "Marked “New” in the catalog."
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "80% Arabica, 20% Robusta"
+                  },
+                  {
+                        "label": "Origins",
+                        "value": "Brazil, Guatemala, Costa Rica, Colombia, and India"
+                  }
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Ground coffee/FOGGYMUG_Retail_GroundCoffee_Orlando_Tin250g_enhanced.jpeg",
+            "moreImages": [
+                  "Ground coffee/FOGGYMUG_Retail_GroundCoffee_Orlando_Tin250g.png"
+            ],
+            "imageLabels": {
+                  "Ground coffee/FOGGYMUG_Retail_GroundCoffee_Orlando_Tin250g_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Ground coffee/FOGGYMUG_Retail_GroundCoffee_Orlando_Tin250g.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "India — Plantation Mysore Nuggets",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca",
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Single origins"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g (17.6 oz); roasted whole-bean single origin"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Origin / variety",
+                        "value": "Arabica from the deep south of western India"
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "Notes of fruit and toasted almond."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-India-PlantationMysoreNuggets_500g.png",
+            "beans": [
+                  "100% Arabica"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Single origins"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2023-06_GRANI-1-1.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_GRANI-1-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Guatemala — Huehuetenango",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca",
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Single origins"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g (17.6 oz); roasted whole-bean single origin"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Origin details",
+                        "value": "Grown in Huehuetenango at 1,500–1,700 m altitude."
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "Mild character, with candied-fruit and unsweetened-cocoa notes."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-Guatemala-Huehuetenango_500g.png",
+            "beans": [
+                  "Composition not stated"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Single origins"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2023-06_GRANI-3-1.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_GRANI-3-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Cuba — Serrano Superior",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca",
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Single origins"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g (17.6 oz); roasted whole-bean single origin"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Origin details",
+                        "value": "Washed Arabica grown in the Sierra Maestra at 1,300–1,400 m altitude."
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "The Italian text describes an intense tobacco taste and persistent aftertaste; the English text describes an intense hazelnut aroma and lingering finish."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-Cuba-SerranoSuperior_500g.png",
+            "beans": [
+                  "100% Arabica"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Single origins"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2023-06_GRANI-2-1.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_GRANI-2-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Colombia — Medellin Supremo",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Whole beans"
+            ],
+            "sections": [
+                  "Blends for Ho.Re.Ca",
+                  "Retail products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Single origins"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Net weight / format",
+                        "value": "500 g (17.6 oz); roasted whole-bean single origin"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Not stated yet (the catalogue does not give a roast level)"
+                  },
+                  {
+                        "label": "Origin details",
+                        "value": "Grown in western Colombia."
+                  },
+                  {
+                        "label": "Flavor and description",
+                        "value": "Caramel notes with a delicate chocolate aftertaste; the English text describes a caramel-like aroma."
+                  }
+            ],
+            "image": "Whole beans/FOGGYMUG_Retail_WholeBeans_SingleOrigin-Colombia-MedellinSupremo_500g.png",
+            "beans": [
+                  "Composition not stated"
+            ],
+            "roasts": [
+                  "Not stated"
+            ],
+            "horeca": [
+                  "Single origins"
+            ],
+            "moreImages": [
+                  "_krifishop/originals/2023-06_GRANI-4-1.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_GRANI-4-1.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "The Castle — Single-Dose Pods",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Tiny Potions / serving line"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Pack format",
+                        "value": "150 pods per box"
+                  },
+                  {
+                        "label": "Coffee format",
+                        "value": "Roasted and ground coffee packed in single-dose pods"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "100% Arabica"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  }
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Pods/FOGGYMUG_Office_Pods_SingleDosePods_TheCastle-Orlando-TheBike_Box150.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-06_cialde-foggy-TH-CASTLE.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_cialde-foggy-TH-CASTLE.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Orlando — Single-Dose Pods",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Tiny Potions / serving line"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Pack format",
+                        "value": "150 pods per box"
+                  },
+                  {
+                        "label": "Coffee format",
+                        "value": "Roasted and ground coffee packed in single-dose pods"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "80% Arabica, 20% Robusta"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  }
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Pods/FOGGYMUG_Office_Pods_SingleDosePods_TheCastle-Orlando-TheBike_Box150.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_CIALDE-FOGGY-orlando.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_CIALDE-FOGGY-orlando.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "The Bike — Single-Dose Pods",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Pods"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Tiny Potions / serving line"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Pack format",
+                        "value": "150 pods per box"
+                  },
+                  {
+                        "label": "Coffee format",
+                        "value": "Roasted and ground coffee packed in single-dose pods"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "60% Arabica, 40% Robusta"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  }
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Pods/FOGGYMUG_Office_Pods_SingleDosePods_TheCastle-Orlando-TheBike_Box150.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-06_cialde-foggy-THE-BIKE.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_cialde-foggy-THE-BIKE.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "The Castle — FAP-Compatible Capsules",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Tiny Potions / serving line"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Pack format",
+                        "value": "100 capsules per box"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Coffee format",
+                        "value": "Roasted and ground coffee packed in single-dose capsules"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "100% Arabica"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Capsules/FOGGYMUG_Office_Capsules_TinyPotions-FAP-Compatible_TheCastle-Orlando-TheBike_Box100.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-06_capsule-foggy-THE-CASTLE.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_capsule-foggy-THE-CASTLE.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Orlando — FAP-Compatible Capsules",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Tiny Potions / serving line"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Pack format",
+                        "value": "100 capsules per box"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Coffee format",
+                        "value": "Roasted and ground coffee packed in single-dose capsules"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "80% Arabica, 20% Robusta"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Capsules/FOGGYMUG_Office_Capsules_TinyPotions-FAP-Compatible_TheCastle-Orlando-TheBike_Box100.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-06_capsule-foggy-ORLANDO.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_capsule-foggy-ORLANDO.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "The Bike — FAP-Compatible Capsules",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Capsules"
+            ],
+            "sections": [
+                  "Office products"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Tiny Potions / serving line"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Pack format",
+                        "value": "100 capsules per box"
+                  },
+                  {
+                        "label": "Compatibility",
+                        "value": "FAP System"
+                  },
+                  {
+                        "label": "Coffee format",
+                        "value": "Roasted and ground coffee packed in single-dose capsules"
+                  },
+                  {
+                        "label": "Blend",
+                        "value": "60% Arabica, 40% Robusta"
+                  },
+                  {
+                        "label": "Roast level",
+                        "value": "Medium (Foggy Mug catalogue, \"Grado tostatura / Roast: medium\" icon)"
+                  }
+            ],
+            "systems": [
+                  "FAP System compatible (Lavazza Espresso Point)"
+            ],
+            "roasts": [
+                  "Medium"
+            ],
+            "image": "Capsules/FOGGYMUG_Office_Capsules_TinyPotions-FAP-Compatible_TheCastle-Orlando-TheBike_Box100.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-06_CAPSULE-foggy-the-bike.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-06_CAPSULE-foggy-the-bike.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Foggy Mug Espresso Cup",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Stop Bad Cup / Start Foggy Mug cups"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Material / details",
+                        "value": "Solid black-and-white pottery."
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Espresso cup"
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_CeramicCups_Espresso-Cappuccino-Mug.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_TAZZINA-ESPRESSO-FOGGY.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_TAZZINA-ESPRESSO-FOGGY.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Foggy Mug Cappuccino Cup",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Stop Bad Cup / Start Foggy Mug cups"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Material / details",
+                        "value": "Solid black-and-white pottery."
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Cappuccino cup"
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_CeramicCups_Espresso-Cappuccino-Mug.png",
+            "moreImages": [
+                  "_krifishop/originals/2023-05_TAZZINA-CAPPUCCINO-FOGGY.png"
+            ],
+            "imageLabels": {
+                  "_krifishop/originals/2023-05_TAZZINA-CAPPUCCINO-FOGGY.png": "Official shop photo (krifishop.com)"
+            }
+      },
+      {
+            "name": "Foggy Mug Cup",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Stop Bad Cup / Start Foggy Mug cups"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Material / details",
+                        "value": "Solid black-and-white pottery."
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Mug"
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_CeramicCups_Espresso-Cappuccino-Mug.png"
+      },
+      {
+            "name": "White Sugar Sachets",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Sugar and sweetener"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "White and brown sugar"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Single-dose white sugar sachets."
+                  }
+            ],
+            "image": "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown_enhanced.jpeg",
+            "moreImages": [
+                  "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown.png"
+            ],
+            "imageLabels": {
+                  "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Brown Sugar Sachets",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Sugar and sweetener"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "White and brown sugar"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Format",
+                        "value": "Single-dose brown sugar sachets."
+                  }
+            ],
+            "image": "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown_enhanced.jpeg",
+            "moreImages": [
+                  "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown.png"
+            ],
+            "imageLabels": {
+                  "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Sugar and sweetener/FOGGYMUG_Merch_SugarSweetener_SugarSachets_White-Brown.png": "Original catalogue image"
+            }
+      },
+      {
+            "name": "Long Bar Apron",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Bar apron"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Details",
+                        "value": "Long work apron; the catalog promotes it as a coffee-work apron."
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_BarApron_Long-Short.png"
+      },
+      {
+            "name": "Short Bar Apron",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Bar apron"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Details",
+                        "value": "Short work apron; the catalog promotes it as a coffee-work apron."
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_BarApron_Long-Short.png"
+      },
+      {
+            "name": "Foggy Mug Coffee to Go",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Coffee to Go"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Available sizes",
+                        "value": "80 ml, 200 ml, 350 ml, and 500 ml (also listed as 3 oz, 8 oz, 12 oz, and 16 oz in English)."
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_CoffeeToGo_80-500ml.png"
+      },
+      {
+            "name": "Stop Bad Cup Pins",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Magic weapons / pins"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Details",
+                        "value": "Promotional pins for carrying the Foggy Mug brand."
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_StopBadCupPins.png"
+      },
+      {
+            "name": "Foggy Mug Kraft Paper Shopper",
+            "brands": [
+                  "Foggy Mug"
+            ],
+            "types": [
+                  "Merchandise"
+            ],
+            "sections": [
+                  "Merchandising"
+            ],
+            "details": [
+                  {
+                        "label": "Catalog line",
+                        "value": "Paper bag / shopper"
+                  },
+                  {
+                        "label": "Product code",
+                        "value": "Not listed in the catalog"
+                  },
+                  {
+                        "label": "Material / details",
+                        "value": "Ecological kraft paper shopper."
+                  },
+                  {
+                        "label": "Size",
+                        "value": "18 × 24 cm."
+                  }
+            ],
+            "image": "Merchandise/FOGGYMUG_Merch_Merchandise_KraftPaperShopper_18x24cm_enhanced.jpeg",
+            "moreImages": [
+                  "Merchandise/FOGGYMUG_Merch_Merchandise_KraftPaperShopper_18x24cm.png"
+            ],
+            "imageLabels": {
+                  "Merchandise/FOGGYMUG_Merch_Merchandise_KraftPaperShopper_18x24cm_enhanced.jpeg": "Enhanced photo (Gemini, upscaled)",
+                  "Merchandise/FOGGYMUG_Merch_Merchandise_KraftPaperShopper_18x24cm.png": "Original catalogue image"
+            }
+      }
+];
+
+    // Capsule systems (sub-filter of "Capsules"); source: Krifi catalogue 2023 p17, p18, p24, p29 and Foggy Mug catalogue p11
+    // value = full label (stored on products), short = sidebar label, titles = product titles as printed in the catalogues
+    const capsuleSystemInfo = [
+      { value: "Nespresso compatible", short: "Nespresso",
+        titles: ["10 Caps Nespresso® compatible"] },
+      { value: "Lavazza A Modo Mio compatible", short: "A Modo Mio",
+        titles: ["16 Caps Lavazza® A Modo Mio compatible"] },
+      { value: "FAP System compatible (Lavazza Espresso Point)", short: "FAP / Espresso Point",
+        titles: ["Krifi: Capsules compatible with FAP system (Lavazza® Espresso Point)", "Foggy Mug: Single-dose capsule compatible with FAP System, Tiny Potions"] }
+    ];
+    // Bean types (sub-filter of "Whole beans"); sources: Krifi catalogue 2023, Foggy Mug catalogue, owner blend ratios (2026-11-22)
+    const beanTypeInfo = [
+      { value: "100% Arabica", short: "100% Arabica", titles: ["Only Arabica beans"] },
+      { value: "Blend (Arabica + Robusta)", short: "Blend", titles: ["Arabica and Robusta mixed; the ratio is in each product's details"] },
+      { value: "100% Robusta", short: "100% Robusta", titles: ["Only Robusta beans"] },
+      { value: "Composition not stated", short: "Not stated yet", titles: ["The catalogue does not give the Arabica / Robusta share"] }
+    ];
+    // Ho.Re.Ca sub-categories (sub-filter of the "Blends for Ho.Re.Ca" range)
+    const horecaInfo = [
+      { value: "Blends", short: "Blends", titles: ["Coffee bar blends for Ho.Re.Ca"] },
+      { value: "Single origins", short: "Single origins", titles: ["Foggy Mug single origins: coffee from one country (India, Guatemala, Cuba, Colombia)"] }
+    ];
+    // Sub-filters: shown under their parent option (a product type or a range) only while that option is checked.
+    // Each product stores its sub-category values in product[group] (product.systems, product.beans, product.horeca).
+    const subFilterDefs = [
+      { parentGroup: "sections", parent: "Blends for Ho.Re.Ca", group: "horeca", prefix: "Ho.Re.Ca", ariaLabel: "Ho.Re.Ca category", info: horecaInfo, note: "" },
+      { parentGroup: "types", parent: "Capsules", group: "systems", prefix: "System", ariaLabel: "Capsule system", info: capsuleSystemInfo,
+        note: "" },
+      { parentGroup: "types", parent: "Whole beans", group: "beans", prefix: "Beans", ariaLabel: "Bean type", info: beanTypeInfo, note: "" }
+    ];
+    // Roast levels (roasted-coffee products only: beans, ground, coffee capsules and pods); sources: Foggy Mug catalogue roast icons, Krifi catalogue text (Extra Bar)
+    const roastInfo = [
+      { value: "Light", short: "Light", titles: ["Light roast"] },
+      { value: "Medium", short: "Medium", titles: ["Medium roast, shown by the roast icon in the Foggy Mug catalogue"] },
+      { value: "Dark", short: "Dark", titles: ["Darker roast; Krifi catalogue: \"a higher degree of roasting\""] },
+      { value: "Not stated", short: "Not stated yet", titles: ["The catalogue does not give the roast level"] }
+    ];
+    const roastLevels = roastInfo.map(item => item.value);
+    const active = { brands: new Set(), types: new Set(), sections: new Set(), roasts: new Set(), systems: new Set(), beans: new Set(), horeca: new Set(), query: "" };
+    // Tags shown on cards and in the details window
+    const tagsFor = product => [
+      ...product.brands.map(category => `Brand · ${category}`),
+      ...product.types.map(category => `Type · ${category}`),
+      ...subFilterDefs.filter(def => def.parentGroup === "types").flatMap(def => (product[def.group] || []).map(category => `${def.prefix} · ${category}`)),
+      ...(product.roasts || []).map(category => `Roast · ${category}`),
+      ...product.sections.map(category => `Product Range · ${category}`),
+      ...subFilterDefs.filter(def => def.parentGroup === "sections").flatMap(def => (product[def.group] || []).map(category => `${def.prefix} · ${category}`))
+    ];
+    const dialog = document.querySelector("#product-dialog");
+    function showDetails(product) {
+      document.querySelector("#dialog-title").textContent = product.name;
+      const dialogImage = document.querySelector("#dialog-image");
+      if (product.image) {
+        dialogImage.src = imgSrc(product.image);
+        dialogImage.alt = `${product.name}, product photo`;
+        dialogImage.hidden = false;
+      } else {
+        dialogImage.removeAttribute("src");
+        dialogImage.alt = "";
+        dialogImage.hidden = true;
+      }
+      // Thumbnails when a product has more than one photo
+      const thumbs = document.querySelector("#dialog-thumbs");
+      thumbs.replaceChildren();
+      const allImages = product.image ? [product.image, ...(product.moreImages || [])] : [];
+      thumbs.hidden = allImages.length < 2;
+      allImages.forEach((src, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        const label = (product.imageLabels || {})[src] || (/_original-1x\.png$/.test(src) ? "Original catalogue image" : "");
+        button.setAttribute("aria-label", label || `Show photo ${index + 1} of ${allImages.length}`);
+        button.title = label || (index === 0 ? "Main photo" : `Photo ${index + 1}`);
+        button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+        const thumb = document.createElement("img");
+        thumb.src = imgSrc(src);
+        thumb.alt = "";
+        button.append(thumb);
+        button.addEventListener("click", () => {
+          dialogImage.src = imgSrc(src);
+          dialogImage.alt = `${product.name}, product photo ${index + 1}`;
+          thumbs.querySelectorAll("button").forEach(other => other.setAttribute("aria-pressed", other === button ? "true" : "false"));
+        });
+        thumbs.append(button);
+      });
+      const categories = document.querySelector("#dialog-categories");
+      categories.replaceChildren();
+      tagsFor(product).forEach(category => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = category;
+        categories.append(tag);
+      });
+      const details = document.querySelector("#dialog-details");
+      details.replaceChildren();
+      product.details.forEach(detail => {
+        const row = document.createElement("div");
+        const term = document.createElement("dt");
+        term.textContent = detail.label;
+        const value = document.createElement("dd");
+        value.textContent = detail.value;
+        row.append(term, value);
+        details.append(row);
+      });
+      dialog.showModal();
+    }
+    document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+    const makeFilter = (label, group, index, display = label) => {
+      const id = `${group}-${index}`;
+      const wrapper = document.createElement("label");
+      wrapper.className = "filter-option";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = label;
+      input.dataset.group = group;
+      input.id = id;
+      input.addEventListener("change", () => {
+        const selected = active[group];
+        input.checked ? selected.add(label) : selected.delete(label);
+        if (subFilterDefs.some(def => def.parentGroup === group && def.parent === label)) syncSubFilters();
+        renderProducts();
+      });
+      const text = document.createElement("span");
+      text.textContent = display;
+      if (display !== label) wrapper.title = label;
+      const count = document.createElement("span");
+      count.className = "option-count";
+      count.dataset.countFor = `${group}:${label}`;
+      count.setAttribute("aria-label", "available products");
+      wrapper.append(input, text, count);
+      return wrapper;
+    };
+    brands.forEach((label, i) => document.querySelector("#brand-filters").append(makeFilter(label, "brands", i)));
+    productTypes.forEach((label, i) => document.querySelector("#type-filters").append(makeFilter(label, "types", i)));
+    catalogueSections.forEach((label, i) => document.querySelector("#section-filters").append(makeFilter(label, "sections", i)));
+    roastInfo.forEach((item, i) => document.querySelector("#roast-filters").append(makeFilter(item.value, "roasts", i, item.short)));
+
+    // Sub-checks, placed directly under their parent product-type option (hidden until it is checked)
+    subFilterDefs.forEach(def => {
+      const box = document.createElement("div");
+      box.className = "sub-filters";
+      box.id = `${def.group}-filters`;
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", def.ariaLabel);
+      box.hidden = true;
+      def.info.forEach((item, i) => box.append(makeFilter(item.value, def.group, i, item.short)));
+      if (def.note) {
+        const note = document.createElement("p");
+        note.className = "sub-note";
+        note.textContent = def.note;
+        box.append(note);
+      }
+      const parentList = def.parentGroup === "types" ? "#type-filters" : "#section-filters";
+      document.querySelector(`${parentList} input[value="${def.parent}"]`).closest(".filter-option").after(box);
+      def.box = box;
+    });
+    // Show each set of sub-checks only while its parent type is checked; unchecking the parent clears them
+    function syncSubFilters() {
+      subFilterDefs.forEach(def => {
+        const parentOn = active[def.parentGroup].has(def.parent);
+        def.box.hidden = !parentOn;
+        if (!parentOn) {
+          active[def.group].clear();
+          def.box.querySelectorAll("input").forEach(input => { input.checked = false; });
+        }
+      });
+    }
+    // A sub-filter narrows products of its parent type only; other types pass through
+    // skipParentGroup: ignore sub-filters that belong to the list being counted (so its own counts stay complete)
+    const matchesSubFilters = (product, skipParentGroup = null) => subFilterDefs.every(def =>
+      def.parentGroup === skipParentGroup || !active[def.group].size || !product[def.parentGroup].includes(def.parent) ||
+      (product[def.group] || []).some(value => active[def.group].has(value)));
+
+    function renderProducts() {
+      const gallery = document.querySelector("#gallery");
+      const query = active.query.trim().toLocaleLowerCase();
+      const searchMatches = products.filter(product => !query || product.name.toLocaleLowerCase().includes(query));
+      const matchesGroup = (product, group) => {
+        const chosen = active[group];
+        return !chosen.size || (product[group] || []).some(value => chosen.has(value));
+      };
+      const counts = {
+        brands: new Map(brands.map(brand => [brand, searchMatches.filter(product => product.brands.includes(brand) && matchesGroup(product, "types") && matchesGroup(product, "sections") && matchesGroup(product, "roasts") && matchesSubFilters(product)).length])),
+        types: new Map(productTypes.map(type => [type, searchMatches.filter(product => product.types.includes(type) && matchesGroup(product, "sections") && matchesGroup(product, "brands") && matchesGroup(product, "roasts") && matchesSubFilters(product, "types")).length])),
+        sections: new Map(catalogueSections.map(section => [section, searchMatches.filter(product => product.sections.includes(section) && matchesGroup(product, "types") && matchesGroup(product, "brands") && matchesGroup(product, "roasts") && matchesSubFilters(product, "sections")).length])),
+        roasts: new Map(roastLevels.map(roast => [roast, searchMatches.filter(product => (product.roasts || []).includes(roast) && matchesGroup(product, "types") && matchesGroup(product, "sections") && matchesGroup(product, "brands") && matchesSubFilters(product)).length]))
+      };
+      subFilterDefs.forEach(def => {
+        const otherLists = ["brands", "types", "sections", "roasts"].filter(list => list !== def.parentGroup);
+        counts[def.group] = new Map(def.info.map(item => [item.value, searchMatches.filter(product => (product[def.group] || []).includes(item.value) && otherLists.every(list => matchesGroup(product, list)) && matchesSubFilters(product, def.parentGroup)).length]));
+      });
+      document.querySelector("#brand-total").textContent = `(${[...counts.brands.values()].reduce((sum, count) => sum + count, 0)})`;
+      document.querySelector("#type-total").textContent = `(${[...counts.types.values()].reduce((sum, count) => sum + count, 0)})`;
+      document.querySelector("#roast-total").textContent = `(${[...counts.roasts.values()].reduce((sum, count) => sum + count, 0)})`;
+      document.querySelector("#section-total").textContent = `(${[...counts.sections.values()].reduce((sum, count) => sum + count, 0)})`;
+      document.querySelectorAll(".option-count").forEach(node => {
+        const [group, ...parts] = node.dataset.countFor.split(":");
+        node.textContent = counts[group].get(parts.join(":")) ?? 0;
+      });
+      const visible = products.filter(product => {
+        const matchesType = matchesGroup(product, "types");
+        const matchesSection = matchesGroup(product, "sections");
+        const matchesBrand = matchesGroup(product, "brands");
+        const matchesQuery = !query || product.name.toLocaleLowerCase().includes(query);
+        return matchesBrand && matchesType && matchesSection && matchesGroup(product, "roasts") && matchesSubFilters(product) && matchesQuery;
+      });
+      // One tag per selected sub-category: full label + catalogue title(s) / description
+      const activeTags = document.querySelector("#active-tags");
+      activeTags.replaceChildren();
+      [...roastInfo.filter(item => active.roasts.has(item.value)).map(item => ({ ...item, value: `${item.value === "Not stated" ? "Roast not stated" : item.value + " roast"}` })),
+       ...subFilterDefs.flatMap(def => def.info.filter(item => active[def.group].has(item.value)))].forEach(system => {
+        const tag = document.createElement("div");
+        tag.className = "system-tag";
+        const full = document.createElement("strong");
+        full.textContent = system.value;
+        tag.append(full);
+        system.titles.forEach(title => {
+          const line = document.createElement("span");
+          line.textContent = `· ${title}`;
+          tag.append(line);
+        });
+        activeTags.append(tag);
+      });
+      gallery.replaceChildren();
+      if (!visible.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No products match these filters.";
+        gallery.append(empty);
+      } else {
+        visible.forEach(product => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.setAttribute("role", "button");
+          card.tabIndex = 0;
+          card.setAttribute("aria-label", `View details for ${product.name}`);
+          card.addEventListener("click", () => showDetails(product));
+          card.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showDetails(product);
+            }
+          });
+          if (product.image) {
+            const image = document.createElement("img");
+            image.className = "card-image";
+            image.src = imgSrc(product.image);
+            image.alt = `${product.name}, product photo`;
+            image.loading = "lazy";
+            image.width = 300;
+            image.height = 400;
+            card.append(image);
+          }
+          const title = document.createElement("h2");
+          title.textContent = product.name;
+          card.append(title);
+          const categories = document.createElement("div");
+          categories.className = "card-categories";
+          tagsFor(product).forEach(category => {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = category;
+            categories.append(tag);
+          });
+          card.append(categories);
+          const code = product.details.find(detail => detail.label.toLowerCase().startsWith("product code"));
+          const codeLine = document.createElement("span");
+          codeLine.className = "card-code";
+          codeLine.textContent = code ? `${code.label}: ${code.value}` : "Product code: Not listed";
+          card.append(codeLine);
+          gallery.append(card);
+        });
+      }
+      document.querySelector("#result-count").textContent = `${visible.length} ${visible.length === 1 ? "product" : "products"}`;
+    }
+    document.querySelector("#search").addEventListener("input", event => {
+      active.query = event.target.value;
+      renderProducts();
+    });
+    document.querySelector("#clear-filters").addEventListener("click", () => {
+      active.types.clear();
+      active.sections.clear();
+      active.brands.clear();
+      subFilterDefs.forEach(def => active[def.group].clear());
+      active.roasts.clear();
+      document.querySelectorAll(".filter-option input").forEach(input => { input.checked = false; });
+      syncSubFilters();
+      document.querySelector("#search").value = "";
+      active.query = "";
+      renderProducts();
+    });
+    renderProducts();
+  </script>
+</body>
+</html>
