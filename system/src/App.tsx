@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
 import { DATA_OWNER, HUB_URL } from './config';
 import { createTokenStore } from './core/auth';
 import { openDemoSession, openSession } from './core/session';
 import type { Session } from './core/session';
 import { AdminPage } from './modules/admin/AdminPage';
+import { InventoryPage } from './modules/inventory/InventoryPage';
 import { findModule, MODULES } from './modules/registry';
 import { Home } from './ui/Home';
 import { ModulePage } from './ui/ModulePage';
@@ -67,11 +69,18 @@ function useSession() {
   };
 }
 
+/** Departments that have their own screens. The others show a "planned" page. */
+const DEPARTMENT_SCREENS: Record<string, ComponentType<{ session: Session; tab: string }>> = {
+  admin: AdminPage,
+  inventory: InventoryPage,
+};
+
 function Screen({ route, session }: { route: string; session: Session }) {
   if (route === 'check') return <SystemCheck session={session} />;
   const [head, tab = ''] = route.split('/');
   const module = findModule(head);
-  if (module?.id === 'admin') return <AdminPage session={session} tab={tab} />;
+  const Department = module ? DEPARTMENT_SCREENS[module.id] : undefined;
+  if (Department) return <Department session={session} tab={tab} />;
   if (module) return <ModulePage module={module} session={session} />;
   return <Home session={session} />;
 }
