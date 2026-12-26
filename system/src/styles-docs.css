@@ -161,6 +161,23 @@
     text-align: left;
   }
 }
+.grid + .intro,
+.grid + .grid {
+  margin-top: 22px;
+}
+.guide nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 0;
+  list-style: none;
+}
+.guide .card {
+  margin-bottom: 16px;
+}
+.guide li {
+  margin-bottom: 6px;
+}
 @media print {
   .invoice-scroll {
     overflow: visible;

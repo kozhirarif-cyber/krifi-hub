@@ -66,7 +66,16 @@ The **Invoices** department (`system/src/modules/invoices/`) lists every invoice
 
 A sale writes to three departments. Each step can be repeated safely, so a sale that could not finish (for example without edit access to Inventory) shows a **Finish** button.
 
-Status: phase 4. The foundation, Admin, Inventory, Client data, Sales and Invoices are built. The dashboard, reports and user guide follow in the last phase.
+Beside the departments the home page has:
+
+- **Today at a glance**: stock needing attention, sales this month, and money still owed.
+- **Reports**: sales added up by client, product or month for any dates, with a spreadsheet download.
+- **Backup and restore**: one file per department with every record, and a previewed restore.
+- **User guide**: a short how-to for staff, also for the admin.
+
+The demo on the sign-in page starts with sample data entered through the same steps staff use. It saves nothing.
+
+Status: all five phases are built: foundation, Admin, Inventory, Client data, Sales and Invoices, and the dashboard, reports, backup and guide.
 
 ## Working on the system
 
