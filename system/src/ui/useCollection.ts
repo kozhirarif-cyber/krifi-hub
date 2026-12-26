@@ -101,8 +101,20 @@ function useSaver(store: RecordStore, name: string, setLoaded: Dispatch<SetState
   return { busy, notice, actionError, run, fail };
 }
 
+/** A department's own rule, run before a save. Returns the problem, or null when fine. */
+export type SaveCheck = (
+  data: RecordData,
+  records: StoredRecord[],
+  editingId: string | null,
+) => string | null;
+
 /** Loads one collection and offers every action the screens need. */
-export function useCollection(store: RecordStore, def: CollectionDef, actor: Actor) {
+export function useCollection(
+  store: RecordStore,
+  def: CollectionDef,
+  actor: Actor,
+  check?: SaveCheck,
+) {
   const { loaded, setLoaded, reload } = useLoader(store, def.name);
   const { run, fail, ...saving } = useSaver(store, def.name, setLoaded);
   const now = () => new Date();
@@ -111,12 +123,16 @@ export function useCollection(store: RecordStore, def: CollectionDef, actor: Act
     ...saving,
     reload,
     create: (data: RecordData, id?: string) => {
-      const clash = duplicateMessage(def, data, loaded.records);
-      if (clash) return fail(clash);
+      const problem =
+        duplicateMessage(def, data, loaded.records) ?? check?.(data, loaded.records, null);
+      if (problem) return fail(problem);
       return run([createRequest(def, data, actor, now(), id)], 'Record added.');
     },
-    update: (stored: StoredRecord, data: RecordData) =>
-      run([updateRequest(def, stored, data, actor, now())], 'Record updated.'),
+    update: (stored: StoredRecord, data: RecordData) => {
+      const problem = check?.(data, loaded.records, stored.record.id);
+      if (problem) return fail(problem);
+      return run([updateRequest(def, stored, data, actor, now())], 'Record updated.');
+    },
     remove: (stored: StoredRecord) =>
       run([deleteRequest(stored, actor, now())], 'Record deleted. It can be restored.'),
     restore: (stored: StoredRecord) =>

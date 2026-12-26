@@ -2,28 +2,13 @@ import { canEdit } from '../../core/auth';
 import type { Session } from '../../core/session';
 import { CollectionManager } from '../../ui/CollectionManager';
 import { AccessBadge, Empty } from '../../ui/States';
+import { currentTab, Tabs } from '../../ui/Tabs';
 import { AccessTab } from './AccessTab';
 import { ADMIN_TABS, USERS_DEF } from './defs';
 import { LogTab } from './LogTab';
 import { SettingsTab } from './SettingsTab';
 
 const MODULE_ID = 'admin';
-
-function Tabs({ current }: { current: string }) {
-  return (
-    <nav className="tabs" aria-label="Admin sections">
-      {ADMIN_TABS.map((tab) => (
-        <a
-          key={tab.id}
-          href={tab.id ? `#/admin/${tab.id}` : '#/admin'}
-          aria-current={tab.id === current ? 'page' : undefined}
-        >
-          {tab.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 function UsersTab({ session, editable }: { session: Session; editable: boolean }) {
   return (
@@ -55,7 +40,7 @@ function TabContent({ tab, session }: { tab: string; session: Session }) {
 /** The Admin department: users, access per department, settings and the change log. */
 export function AdminPage({ session, tab }: { session: Session; tab: string }) {
   const level = session.access[MODULE_ID] ?? 'none';
-  const current = ADMIN_TABS.some((item) => item.id === tab) ? tab : '';
+  const current = currentTab(ADMIN_TABS, tab);
   return (
     <main>
       <p className="eyebrow">Department</p>
@@ -67,7 +52,7 @@ export function AdminPage({ session, tab }: { session: Session; tab: string }) {
         <Empty>You do not have access to this department. Ask the admin to invite you.</Empty>
       ) : (
         <>
-          <Tabs current={current} />
+          <Tabs base={MODULE_ID} label="Admin sections" tabs={ADMIN_TABS} current={current} />
           <TabContent tab={current} session={session} />
         </>
       )}

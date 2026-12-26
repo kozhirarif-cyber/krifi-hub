@@ -57,6 +57,10 @@
   background: #ece9e6;
   color: var(--muted);
 }
+.badge-warn {
+  background: #f8e4e1;
+  color: var(--danger);
+}
 .badge-admin,
 .badge-edit {
   background: #e6f1e8;

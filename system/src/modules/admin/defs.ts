@@ -1,4 +1,6 @@
+import { CURRENCY_OPTIONS } from '../../core/currencies';
 import type { CollectionDef } from '../../core/types';
+import type { TabDef } from '../../ui/Tabs';
 
 /** The Admin department's own data. It lives in the admin data repository. */
 
@@ -21,9 +23,6 @@ export const USERS_DEF: CollectionDef = {
 /** Company settings are a single record with this fixed ID. */
 export const SETTINGS_ID = 'company';
 
-/** Sample list of currencies. The accountant confirms which ones the company uses. */
-const CURRENCIES = ['USD', 'EUR', 'IQD', 'TRY', 'AED', 'GBP'];
-
 export const SETTINGS_DEF: CollectionDef = {
   name: 'settings',
   label: 'Settings',
@@ -37,7 +36,7 @@ export const SETTINGS_DEF: CollectionDef = {
       key: 'currency',
       label: 'Currency',
       type: 'choice',
-      options: CURRENCIES.map((code) => ({ value: code, label: code })),
+      options: CURRENCY_OPTIONS,
     },
     { key: 'taxRate', label: 'Tax rate (%)', type: 'number', min: 0, max: 100 },
     { key: 'invoicePrefix', label: 'Invoice number prefix', type: 'text', maxLength: 10 },
@@ -50,13 +49,7 @@ export const SETTINGS_DEF: CollectionDef = {
   ],
 };
 
-export interface AdminTab {
-  id: string;
-  label: string;
-}
-
-/** The first tab has an empty ID so that #/admin opens it. */
-export const ADMIN_TABS: AdminTab[] = [
+export const ADMIN_TABS: TabDef[] = [
   { id: '', label: 'Users' },
   { id: 'access', label: 'Access' },
   { id: 'settings', label: 'Settings' },
