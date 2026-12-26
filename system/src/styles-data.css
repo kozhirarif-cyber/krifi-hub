@@ -141,3 +141,55 @@ form .check {
 .preview {
   margin-bottom: 16px;
 }
+
+/* Admin: section tabs, the department picker, log filters and the settings summary. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--accent-dark);
+  font-weight: 650;
+  text-decoration: none;
+}
+.tabs a:hover {
+  background: #efe5d8;
+}
+.tabs a[aria-current='page'] {
+  background: var(--accent-dark);
+  color: #fff;
+}
+.field-inline {
+  max-width: 320px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 14px;
+}
+.summary {
+  margin: 0 0 16px;
+}
+.summary div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.summary div:last-child {
+  border-bottom: 0;
+}
+.summary dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.summary dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
