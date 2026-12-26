@@ -1,6 +1,6 @@
 import { CURRENCY_OPTIONS } from '../../core/currencies';
 import type { CollectionDef } from '../../core/types';
-import type { Link } from '../../ui/LinkedCollection';
+import type { Link, Links } from '../../ui/LinkedCollection';
 import type { TabDef } from '../../ui/Tabs';
 import { MOVEMENT_TYPES } from './stock';
 
@@ -122,9 +122,9 @@ const supplierLink: Link = {
   label: (data) => String(data.name ?? ''),
 };
 
-export const PRODUCT_LINKS: Record<string, Link> = { supplier: supplierLink };
-export const SHIPMENT_LINKS: Record<string, Link> = { supplier: supplierLink };
-export const MOVEMENT_LINKS: Record<string, Link> = {
+export const PRODUCT_LINKS: Links = { supplier: supplierLink };
+export const SHIPMENT_LINKS: Links = { supplier: supplierLink };
+export const MOVEMENT_LINKS: Links = {
   product: {
     collection: PRODUCTS_DEF.name,
     label: (data, id) => `${String(data.name ?? '')} (${String(data.productId ?? id)})`,

@@ -5,6 +5,7 @@ import { createTokenStore } from './core/auth';
 import { openDemoSession, openSession } from './core/session';
 import type { Session } from './core/session';
 import { AdminPage } from './modules/admin/AdminPage';
+import { ClientsPage } from './modules/clients/ClientsPage';
 import { InventoryPage } from './modules/inventory/InventoryPage';
 import { findModule, MODULES } from './modules/registry';
 import { Home } from './ui/Home';
@@ -73,6 +74,7 @@ function useSession() {
 const DEPARTMENT_SCREENS: Record<string, ComponentType<{ session: Session; tab: string }>> = {
   admin: AdminPage,
   inventory: InventoryPage,
+  clients: ClientsPage,
 };
 
 function Screen({ route, session }: { route: string; session: Session }) {

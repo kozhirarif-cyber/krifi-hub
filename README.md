@@ -54,7 +54,9 @@ The **Inventory** department (`system/src/modules/inventory/`) has five sections
 - **Stock in and out**: every delivery, dispatch, loss and count correction. Stock cannot leave if it is not there.
 - **Products**, **Suppliers** and **Shipments**: the lists the movements refer to.
 
-Status: phase 2. The foundation, Admin and Inventory are built. Client data, Sales and Invoices follow in later phases.
+The **Client data** department (`system/src/modules/clients/`) has four sections: **Clients**, **Contacts**, **Price lists** and **Prices**. A client with a price list pays that list's price; otherwise the product's normal selling price applies. Prices choose their product from the Inventory department.
+
+Status: phase 3. The foundation, Admin, Inventory and Client data are built. Sales and Invoices follow in the next phase.
 
 ## Working on the system
 

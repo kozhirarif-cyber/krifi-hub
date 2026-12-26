@@ -28,3 +28,18 @@ export function withOptions(
     ),
   };
 }
+
+/**
+ * For fields whose list cannot be opened (no access to that department):
+ * the field becomes plain text, so the ID can still be typed by hand.
+ */
+export function withoutLinks(def: CollectionDef, keys: string[]): CollectionDef {
+  return {
+    ...def,
+    fields: def.fields.map((field) =>
+      keys.includes(field.key)
+        ? { ...field, type: 'text', options: undefined, maxLength: 64 }
+        : field,
+    ),
+  };
+}
