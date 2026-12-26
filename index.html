@@ -59,6 +59,21 @@
         line-height: 1.65;
       }
 
+      .section-title {
+        margin: 40px 0 6px;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+        font-weight: 500;
+      }
+
+      .section-note {
+        max-width: 590px;
+        margin: 0 0 18px;
+        color: #75665a;
+        line-height: 1.55;
+      }
+
       .projects {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
@@ -67,7 +82,7 @@
 
       .project-card {
         display: flex;
-        min-height: 255px;
+        min-height: 220px;
         flex-direction: column;
         align-items: flex-start;
         padding: 25px;
@@ -86,7 +101,7 @@
         text-transform: uppercase;
       }
 
-      h2 {
+      .project-card h3 {
         margin: 0 0 10px;
         color: #472b1b;
         font-family: Georgia, "Times New Roman", serif;
@@ -140,7 +155,7 @@
         }
 
         .project-card {
-          min-height: 225px;
+          min-height: 190px;
         }
       }
     </style>
@@ -150,34 +165,61 @@
       <header>
         <p class="eyebrow">Krifi Caffè · Project hub</p>
         <h1>Everything Krifi, in one place.</h1>
-        <p class="intro">Choose a project to explore. Browse market and product pages, create an invoice, or visit the Krifi Caffè web platform.</p>
+        <p class="intro">Choose a gateway. Public pages open directly. The staff system opens after sign-in.</p>
       </header>
 
-      <section class="projects" aria-label="Krifi projects">
+      <h2 class="section-title" id="public-title">Public pages</h2>
+      <p class="section-note">Anyone with this link can open these.</p>
+      <section class="projects" aria-labelledby="public-title">
         <article class="project-card">
           <p class="project-type">Pages &amp; research</p>
-          <h2>Krifi Stuff</h2>
-          <p class="project-description">Product gallery, brochure concepts, market research, startup plan, and HoReCa price list.</p>
-          <a class="project-link" href="projects/krifi-stuff/product-gallery-v4/">Open updated product gallery <span aria-hidden="true">-&gt;</span></a>
-          <a class="project-link" href="projects/krifi-stuff/brochure-v2/">Open brochure v2 concept board <span aria-hidden="true">-&gt;</span></a>
-          <a class="project-link" href="projects/krifi-stuff/">Explore Krifi Stuff <span aria-hidden="true">-&gt;</span></a>
-          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/projects/krifi-stuff">Source files on GitHub</a>
+          <h3>General</h3>
+          <p class="project-description">Product gallery, brochure concepts, market research, startup plan and price list.</p>
+          <a class="project-link" href="general/">Open General <span aria-hidden="true">-&gt;</span></a>
+          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/general">Source files on GitHub</a>
         </article>
-
         <article class="project-card">
           <p class="project-type">Business tool</p>
-          <h2>Invoice Maker</h2>
-          <p class="project-description">Open the browser-based Krifi Caffè invoice maker.</p>
-          <a class="project-link" href="projects/invoice-maker/">Open Invoice Maker <span aria-hidden="true">-&gt;</span></a>
-          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/projects/invoice-maker">Source files on GitHub</a>
+          <h3>Invoice Maker</h3>
+          <p class="project-description">Create and print an invoice in the browser.</p>
+          <a class="project-link" href="invoice-maker/">Open Invoice Maker <span aria-hidden="true">-&gt;</span></a>
+          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/invoice-maker">Source files on GitHub</a>
         </article>
-
         <article class="project-card">
           <p class="project-type">Live website</p>
-          <h2>Krifi Web Platform</h2>
-          <p class="project-description">Visit the live Krifi Caffè website. Its app source is included here separately and is not served by GitHub Pages.</p>
+          <h3>Web Platform</h3>
+          <p class="project-description">Visit the live website. Its app source is kept here separately and is not served by this site.</p>
           <a class="project-link" href="https://web-platform-kozhir.vercel.app/en" target="_blank" rel="noopener noreferrer">Open live website <span aria-hidden="true">-&gt;</span></a>
-          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/projects/web-platform">Included source snapshot</a>
+          <a class="project-link source-link" href="https://github.com/kozhirarif-cyber/krifi-hub/tree/main/web-platform">Included source snapshot</a>
+        </article>
+      </section>
+
+      <h2 class="section-title" id="staff-title">Staff system</h2>
+      <p class="section-note">Private. Each gateway asks you to sign in, and shows only the departments you have access to.</p>
+      <section class="projects" aria-labelledby="staff-title">
+        <article class="project-card">
+          <p class="project-type">Sign-in required</p>
+          <h3>Client data</h3>
+          <p class="project-description">Customer records, contacts and price lists.</p>
+          <a class="project-link" href="app/#/clients">Open Client data <span aria-hidden="true">-&gt;</span></a>
+        </article>
+        <article class="project-card">
+          <p class="project-type">Sign-in required</p>
+          <h3>Inventory</h3>
+          <p class="project-description">Products, suppliers, stock in and out.</p>
+          <a class="project-link" href="app/#/inventory">Open Inventory <span aria-hidden="true">-&gt;</span></a>
+        </article>
+        <article class="project-card">
+          <p class="project-type">Sign-in required</p>
+          <h3>Sales</h3>
+          <p class="project-description">Sales entry, invoices, payments and returns.</p>
+          <a class="project-link" href="app/#/sales">Open Sales <span aria-hidden="true">-&gt;</span></a>
+        </article>
+        <article class="project-card">
+          <p class="project-type">Sign-in required</p>
+          <h3>Admin</h3>
+          <p class="project-description">Users, access per department, settings and the change log.</p>
+          <a class="project-link" href="app/#/admin">Open Admin <span aria-hidden="true">-&gt;</span></a>
         </article>
       </section>
 

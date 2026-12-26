@@ -11,3 +11,4 @@ build/
 coverage/
 playwright-report/
 test-results/
+_site/
