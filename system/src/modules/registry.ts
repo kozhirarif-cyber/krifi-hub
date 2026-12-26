@@ -10,6 +10,8 @@ export interface ModuleDef {
   repo: string;
   phase: number;
   description: string;
+  /** Every list this department keeps, for full backups. */
+  collections: string[];
 }
 
 export const MODULES: ModuleDef[] = [
@@ -19,6 +21,7 @@ export const MODULES: ModuleDef[] = [
     repo: 'krifi-data-admin',
     phase: 1,
     description: 'Users, access per department, settings and the change log.',
+    collections: ['users', 'settings', 'access', 'system-check'],
   },
   {
     id: 'inventory',
@@ -26,6 +29,7 @@ export const MODULES: ModuleDef[] = [
     repo: 'krifi-data-inventory',
     phase: 2,
     description: 'Products, suppliers, import shipments, stock in and out.',
+    collections: ['products', 'suppliers', 'shipments', 'movements', 'access'],
   },
   {
     id: 'clients',
@@ -33,6 +37,7 @@ export const MODULES: ModuleDef[] = [
     repo: 'krifi-data-clients',
     phase: 3,
     description: 'Customer records, contacts and price lists.',
+    collections: ['clients', 'contacts', 'price-lists', 'prices', 'access'],
   },
   {
     id: 'sales',
@@ -40,6 +45,7 @@ export const MODULES: ModuleDef[] = [
     repo: 'krifi-data-sales',
     phase: 4,
     description: 'Sales entry, payments and returns.',
+    collections: ['sales', 'payments', 'returns', 'access'],
   },
   {
     id: 'invoices',
@@ -47,6 +53,7 @@ export const MODULES: ModuleDef[] = [
     repo: 'krifi-data-invoices',
     phase: 4,
     description: 'Numbered invoices created from sales, in the layout you choose.',
+    collections: ['invoices', 'settings', 'access'],
   },
 ];
 
