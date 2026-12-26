@@ -1,7 +1,8 @@
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { canEdit } from '../core/auth';
 import type { Session } from '../core/session';
-import type { CollectionDef } from '../core/types';
+import type { CollectionDef, RecordEnvelope } from '../core/types';
 import { LinkedCollection } from './LinkedCollection';
 import type { Links } from './LinkedCollection';
 import { AccessBadge, Empty } from './States';
@@ -15,6 +16,16 @@ export interface Section {
   hint: string;
   links?: Links;
   check?: SaveCheck;
+  /** A follow-up in another department, such as putting returned goods back in stock. */
+  afterCreate?(session: Session, record: RecordEnvelope): Promise<string | null>;
+}
+
+/** What every department screen receives from the address bar. */
+export interface PageProps {
+  session: Session;
+  tab: string;
+  /** The third part of the address, such as an invoice number. */
+  item?: string;
 }
 
 const NO_LINKS: Links = {};
@@ -29,9 +40,21 @@ interface Props {
   sections: Record<string, Section>;
   /** For tabs that are not a plain list, such as a calculated overview. */
   renderTab?(tab: string): ReactNode;
+  /** Shown instead of the tabs, for a page about one record such as a printable invoice. */
+  detail?: ReactNode;
 }
 
 function SectionTab({ section, label, ...rest }: { section: Section; label: string } & Shared) {
+  const { session } = rest;
+  const rules = useMemo(
+    () => ({
+      check: section.check,
+      afterCreate: section.afterCreate
+        ? (record: RecordEnvelope) => section.afterCreate!(session, record)
+        : undefined,
+    }),
+    [section, session],
+  );
   return (
     <section aria-labelledby="section-title">
       <h2 id="section-title">{label}</h2>
@@ -40,7 +63,7 @@ function SectionTab({ section, label, ...rest }: { section: Section; label: stri
         key={section.def.name}
         def={section.def}
         links={section.links ?? NO_LINKS}
-        check={section.check}
+        rules={rules}
         {...rest}
       />
     </section>
@@ -71,11 +94,13 @@ export function DepartmentPage(props: Props) {
       {level === 'none' ? (
         <Empty>You do not have access to this department. Ask the admin to invite you.</Empty>
       ) : (
-        <>
-          <Tabs base={moduleId} label={`${props.title} sections`} tabs={tabs} current={current} />
-          {props.renderTab?.(current) ??
-            (section && <SectionTab section={section} label={label} {...shared} />)}
-        </>
+        (props.detail ?? (
+          <>
+            <Tabs base={moduleId} label={`${props.title} sections`} tabs={tabs} current={current} />
+            {props.renderTab?.(current) ??
+              (section && <SectionTab section={section} label={label} {...shared} />)}
+          </>
+        ))
       )}
       <p>
         <a className="link" href="#/">

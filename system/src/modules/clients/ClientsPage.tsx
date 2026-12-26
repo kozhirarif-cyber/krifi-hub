@@ -1,6 +1,5 @@
-import type { Session } from '../../core/session';
 import { DepartmentPage } from '../../ui/DepartmentPage';
-import type { Section } from '../../ui/DepartmentPage';
+import type { PageProps, Section } from '../../ui/DepartmentPage';
 import {
   CLIENT_LINKS,
   CLIENT_TABS,
@@ -37,7 +36,7 @@ const SECTIONS: Record<string, Section> = {
 };
 
 /** The Client data department: clients, their contacts, and price lists. */
-export function ClientsPage({ session, tab }: { session: Session; tab: string }) {
+export function ClientsPage({ session, tab }: PageProps) {
   return (
     <DepartmentPage
       session={session}

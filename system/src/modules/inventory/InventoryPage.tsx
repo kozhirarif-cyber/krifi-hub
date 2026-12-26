@@ -1,6 +1,5 @@
-import type { Session } from '../../core/session';
 import { DepartmentPage } from '../../ui/DepartmentPage';
-import type { Section } from '../../ui/DepartmentPage';
+import type { PageProps, Section } from '../../ui/DepartmentPage';
 import {
   INVENTORY_TABS,
   MOVEMENT_LINKS,
@@ -38,7 +37,7 @@ const SECTIONS: Record<string, Section> = {
 };
 
 /** The Inventory department: stock, stock movements, products, suppliers and shipments. */
-export function InventoryPage({ session, tab }: { session: Session; tab: string }) {
+export function InventoryPage({ session, tab }: PageProps) {
   return (
     <DepartmentPage
       session={session}

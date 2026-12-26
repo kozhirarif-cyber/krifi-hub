@@ -7,7 +7,7 @@ import { RecordForm } from './RecordForm';
 import { RecordTable } from './RecordTable';
 import { Empty, ErrorState, Loading, Notice } from './States';
 import { useCollection } from './useCollection';
-import type { CollectionState, SaveCheck } from './useCollection';
+import type { CollectionState, SaveRules } from './useCollection';
 
 interface Props {
   moduleId: string;
@@ -15,8 +15,8 @@ interface Props {
   store: RecordStore;
   actor: Actor;
   canEdit: boolean;
-  /** A rule of the department, checked before each save. */
-  check?: SaveCheck;
+  /** The department's own rules around saving this list. */
+  rules?: SaveRules;
   /** An extra panel that needs the loaded records, shown under the table. */
   renderExtra?(records: StoredRecord[]): ReactNode;
 }
@@ -156,7 +156,7 @@ function Messages({ state }: { state: CollectionState }) {
  */
 export function CollectionManager(props: Props) {
   const { moduleId, def, store, actor, canEdit, renderExtra } = props;
-  const state = useCollection(store, def, actor, props.check);
+  const state = useCollection(store, def, actor, props.rules);
   const [form, setForm] = useState<FormMode>({ kind: 'closed' });
   const [showDeleted, setShowDeleted] = useState(false);
   const shared = { moduleId, def, actor, canEdit, busy: state.busy };

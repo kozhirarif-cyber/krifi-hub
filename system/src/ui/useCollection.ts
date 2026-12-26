@@ -14,6 +14,7 @@ import type {
   CollectionDef,
   LogEntry,
   RecordData,
+  RecordEnvelope,
   RecordStore,
   SaveRequest,
   StoredRecord,
@@ -108,13 +109,22 @@ export type SaveCheck = (
   editingId: string | null,
 ) => string | null;
 
+/** A department's own behaviour around saving one list. */
+export interface SaveRules {
+  /** Checked before each save. */
+  check?: SaveCheck;
+  /** Runs after a record was added. Returns a warning to show, or null. */
+  afterCreate?(record: RecordEnvelope): Promise<string | null>;
+}
+
 /** Loads one collection and offers every action the screens need. */
 export function useCollection(
   store: RecordStore,
   def: CollectionDef,
   actor: Actor,
-  check?: SaveCheck,
+  rules: SaveRules = {},
 ) {
+  const { check, afterCreate } = rules;
   const { loaded, setLoaded, reload } = useLoader(store, def.name);
   const { run, fail, ...saving } = useSaver(store, def.name, setLoaded);
   const now = () => new Date();
@@ -122,11 +132,15 @@ export function useCollection(
     ...loaded,
     ...saving,
     reload,
-    create: (data: RecordData, id?: string) => {
+    create: async (data: RecordData, id?: string) => {
       const problem =
         duplicateMessage(def, data, loaded.records) ?? check?.(data, loaded.records, null);
       if (problem) return fail(problem);
-      return run([createRequest(def, data, actor, now(), id)], 'Record added.');
+      const request = createRequest(def, data, actor, now(), id);
+      if (!(await run([request], 'Record added.'))) return false;
+      const warning = await afterCreate?.(request.record);
+      if (warning) void fail(`The record was added, but: ${warning}`);
+      return true;
     },
     update: (stored: StoredRecord, data: RecordData) => {
       const problem = check?.(data, loaded.records, stored.record.id);
