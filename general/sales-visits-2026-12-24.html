@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5efe6">
     <meta name="robots" content="noindex">
-    <meta name="description" content="Krifi Caffe sales visits on Thursday, 24 December 2026.">
-    <title>Sales visits, 24 December 2026 | Krifi</title>
+    <meta name="description" content="Krifi Caffe sales visit reports.">
+    <title>Sales visits | Krifi</title>
     <style>
       :root {
         color-scheme: light;
@@ -80,7 +80,19 @@
         line-height: 1.65;
       }
 
-      /* Homepage: one card per client */
+      /* Homepage: one group per date, one card per client */
+
+      .day {
+        margin: 36px 0 14px;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+        font-weight: 500;
+      }
+
+      .intro + .day {
+        margin-top: 0;
+      }
 
       .visits {
         display: grid;
@@ -108,7 +120,7 @@
         box-shadow: 0 10px 30px rgb(52 34 19 / 10%);
       }
 
-      .visit-card h2 {
+      .visit-card h3 {
         margin: 0 0 12px;
         font-family: Georgia, "Times New Roman", serif;
         font-size: 1.6rem;
@@ -116,13 +128,13 @@
         line-height: 1.2;
       }
 
-      .visit-card h2 a {
+      .visit-card h3 a {
         color: #472b1b;
         text-decoration: none;
       }
 
       /* Makes the whole card open the report, while the link stays the name. */
-      .visit-card h2 a::after {
+      .visit-card h3 a::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -264,7 +276,7 @@
       }
     </style>
   </head>
-  <body data-day="Thursday, 24 December 2026">
+  <body>
     <main id="app">
       <p class="notice">Loading the visit reports…</p>
     </main>
@@ -435,12 +447,89 @@ Bellucci Cafe is an independent cafe with skilled baristas that uses Lavazza cof
 - Get the owners' contact details, arrange to meet them and find out what they think about their current coffee.
     </script>
 
+    <script type="text/markdown" data-source="2026-11 - Visit 5 - Titi Cafe.md">
+# Visit #5: Titi Cafe
+
+## At a glance
+Titi Cafe has a skilled barista, Mr. Sahand, and currently uses Najjar coffee. They are interested in testing our coffee, for this cafe and for a second one, which gives us a chance to move them from Najjar to Krifi.
+
+- **They want:** to test our coffee
+- **Status:** interested, no order yet
+- **Next step:** take samples, make coffee with them and offer a deal to switch to Krifi
+
+## Visit details
+- **Date:** November 2026 (_exact day not known_)
+- **Location:** _to be added_
+- **Contact:** Mr. Sahand, barista
+
+## Current setup
+- Uses Najjar coffee, whole beans.
+- Skilled and experienced barista.
+- Has another cafe in a different location.
+- **Monthly consumption:** about 20 to 40 kg per cafe.
+
+## What they need from us
+- Coffee samples to test for both cafes.
+
+## Opportunity
+- Moving both cafes from Najjar to Krifi: about 40 to 80 kg a month in total.
+
+## Result
+- Interested in testing our coffee. No order yet.
+
+## Next step
+- Take samples to the next meeting and make coffee with them. No date set.
+- Offer a deal to switch from Najjar to Krifi.
+    </script>
+
+    <script type="text/markdown" data-source="2026-11 - Visit 6 - Dark Sky Cafe.md">
+# Visit #6: Dark Sky Cafe
+
+## At a glance
+Dark Sky Cafe has a skilled barista who works with whole bean coffee. They asked for our coffee prices for the current cafe, and for a full offer for a new takeaway-only cafe they are thinking of opening.
+
+- **They want:** good coffee prices, branded items, and machines and grinders for the new cafe
+- **Status:** interested, waiting for our offers, no order yet
+- **Next step:** prepare one offer for the current cafe and one for the new cafe
+
+## Visit details
+- **Date:** November 2026 (_exact day not known_)
+- **Location:** _to be added_
+- **Contact:** _to be added_
+
+## Current setup
+- Uses whole bean coffee (_current brand to be added_).
+- Skilled and experienced barista.
+- **Monthly consumption:** about 20 to 40 kg per cafe.
+
+## What they need from us
+
+**Current cafe**
+- A good price on coffee.
+- Branded items such as cups and tissues.
+
+**New cafe (takeaway only, planned)**
+- Coffee machines and grinders.
+- A consistent supply of coffee.
+- Takeaway cups and other branded items.
+
+## Opportunity
+- Supplying the new cafe from the start with machines, coffee and branded items, as well as the current cafe.
+
+## Result
+- Interested. They asked for prices and offers. No order yet.
+
+## Next step
+- Prepare a coffee price and branded items offer for the current cafe.
+- Prepare a full offer for the new cafe: machines, grinders, coffee supply and takeaway items.
+- No date set.
+    </script>
+
     <script>
       (function () {
         "use strict";
 
         var app = document.getElementById("app");
-        var day = document.body.getAttribute("data-day");
         var siteTitle = document.title;
         var homeScroll = 0;
         var firstRender = true;
@@ -532,10 +621,13 @@ Bellucci Cafe is an independent cafe with skilled baristas that uses Lavazza cof
           });
           var parts = /^Visit\s*#?(\d+)\s*:\s*(.+)$/i.exec(title);
           var number = parts ? parts[1] : String(index + 1);
+          var dateLine = /^\s*-\s+\*\*Date:\*\*\s*(.+)$/m.exec(source);
           return {
             id: "visit-" + number,
             number: number,
             name: parts ? parts[2] : title || "Visit " + number,
+            // "November 2026 (_exact day not known_)" becomes "November 2026".
+            date: dateLine ? dateLine[1].replace(/\s*\(.*\)\s*$/, "").trim() : "Date not recorded",
             sections: sections,
             glance: sections.filter(function (section) {
               return /^at a glance$/i.test(section.heading);
@@ -543,30 +635,47 @@ Bellucci Cafe is an independent cafe with skilled baristas that uses Lavazza cof
           };
         }
 
+        // Groups the reports by date, keeping the order they are written in.
+        function groupByDate(reports) {
+          var groups = [];
+          reports.forEach(function (report) {
+            var last = groups[groups.length - 1];
+            if (!last || last.date !== report.date) {
+              last = { date: report.date, reports: [] };
+              groups.push(last);
+            }
+            last.reports.push(report);
+          });
+          return groups;
+        }
+
         function homeView(reports) {
           var count = reports.length + (reports.length === 1 ? " visit" : " visits");
           var html =
-            '<header><p class="eyebrow">Krifi Caffe · Sales visits</p>' +
-            '<h1 tabindex="-1">' + esc(day) + "</h1>" +
-            '<p class="intro">' + count + " that day. Choose a client to open the full report.</p></header>";
+            '<header><p class="eyebrow">Krifi Caffe</p>' +
+            '<h1 tabindex="-1">Sales visits</h1>' +
+            '<p class="intro">' + count + ". Choose a client to open the full report.</p></header>";
           if (!reports.length) {
-            return html + '<p class="notice">No visits are recorded for this day.</p>';
+            return html + '<p class="notice">No visits are recorded yet.</p>';
           }
-          html += '<ul class="visits">';
-          reports.forEach(function (report) {
-            html +=
-              '<li class="visit-card"><h2><a href="#' + report.id + '">' + esc(report.name) + "</a></h2>" +
-              '<div class="prose">' + (report.glance ? renderBlocks(report.glance.lines) : "") + "</div>" +
-              '<span class="open" aria-hidden="true">Open full report →</span></li>';
+          groupByDate(reports).forEach(function (group) {
+            html += '<section><h2 class="day">' + esc(group.date) + '</h2><ul class="visits">';
+            group.reports.forEach(function (report) {
+              html +=
+                '<li class="visit-card"><h3><a href="#' + report.id + '">' + esc(report.name) + "</a></h3>" +
+                '<div class="prose">' + (report.glance ? renderBlocks(report.glance.lines) : "") + "</div>" +
+                '<span class="open" aria-hidden="true">Open full report →</span></li>';
+            });
+            html += "</ul></section>";
           });
-          return html + "</ul>";
+          return html;
         }
 
         function reportView(report) {
           var back = '<a class="back" href="#">← All visits</a>';
           var html =
             "<article>" + back +
-            '<p class="eyebrow">Visit #' + esc(report.number) + " · " + esc(day) + "</p>" +
+            '<p class="eyebrow">Visit #' + esc(report.number) + " · " + esc(report.date) + "</p>" +
             '<h1 tabindex="-1">' + esc(report.name) + '</h1><div class="report-body prose">';
           report.sections.forEach(function (section) {
             html +=
