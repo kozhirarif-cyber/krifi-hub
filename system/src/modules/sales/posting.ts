@@ -10,7 +10,7 @@ import type {
 } from '../../core/types';
 import { INVOICES_DEF } from '../invoices/defs';
 import { MOVEMENTS_DEF } from '../inventory/defs';
-import { RETURNS_DEF, SALES_DEF } from './defs';
+import { SALES_DEF } from './defs';
 import { parseLines, serializeLines, totals } from './lines';
 import type { SaleDraft } from './lines';
 
@@ -166,7 +166,7 @@ function messageOf(error: unknown): string {
 }
 
 /** Saves each request; one that already exists counts as done. */
-async function saveOnce(store: RecordStore, requests: SaveRequest[]): Promise<void> {
+export async function saveOnce(store: RecordStore, requests: SaveRequest[]): Promise<void> {
   for (const request of requests) {
     try {
       await store.save(request);
@@ -276,28 +276,4 @@ export async function cancelSale(
   const data = { ...sale.data, status: 'cancelled' };
   const saved = await stores.sales.save(updateRequest(SALES_DEF, stored, data, actor, now));
   return { sale: saved, problems };
-}
-
-/** Puts returned goods back into stock. Used after a return is added. */
-export async function restockReturn(
-  inventory: RecordStore | null,
-  record: RecordEnvelope,
-  actor: Actor,
-  now: Date,
-): Promise<string | null> {
-  if (record.collection !== RETURNS_DEF.name || record.data.restock !== 'yes') return null;
-  if (!inventory) return 'stock was not increased, because you cannot edit Inventory.';
-  const data: RecordData = {
-    date: record.data.date,
-    product: record.data.product,
-    type: 'in',
-    quantity: record.data.quantity,
-    note: `Return ${record.id}`,
-  };
-  try {
-    await saveOnce(inventory, [createRequest(MOVEMENTS_DEF, data, actor, now, `${record.id}-R`)]);
-    return null;
-  } catch (error) {
-    return `stock was not increased: ${messageOf(error)}`;
-  }
 }

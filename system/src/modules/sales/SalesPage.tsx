@@ -4,7 +4,7 @@ import type { RecordEnvelope } from '../../core/types';
 import { DepartmentPage } from '../../ui/DepartmentPage';
 import type { PageProps, Section } from '../../ui/DepartmentPage';
 import { PAYMENT_LINKS, PAYMENTS_DEF, RETURN_LINKS, RETURNS_DEF, SALES_TABS } from './defs';
-import { restockReturn } from './posting';
+import { restockReturn } from './restock';
 import { SalesTab } from './SalesTab';
 
 function restock(session: Session, record: RecordEnvelope) {
