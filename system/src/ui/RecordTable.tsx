@@ -1,3 +1,4 @@
+import { displayValue } from '../core/records';
 import type { CollectionDef, StoredRecord } from '../core/types';
 
 interface Props {
@@ -58,13 +59,15 @@ function RowActions({
 
 /** One row per record. Deleted records stay visible when asked for, marked as deleted. */
 export function RecordTable({ def, records, canEdit, ...actions }: Props) {
-  const columns = def.fields.filter((field) => field.type !== 'longtext');
+  // A record named by one of its fields shows that field once, as the row heading.
+  const idField = def.fields.find((field) => field.key === def.idField);
+  const columns = def.fields.filter((field) => field.type !== 'longtext' && field !== idField);
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={`${def.label} table`}>
       <table>
         <thead>
           <tr>
-            <th scope="col">ID</th>
+            <th scope="col">{idField?.label ?? 'ID'}</th>
             {columns.map((field) => (
               <th key={field.key} scope="col">
                 {field.label}
@@ -85,7 +88,7 @@ export function RecordTable({ def, records, canEdit, ...actions }: Props) {
                 {stored.record.deletedAt && <span className="badge badge-none"> Deleted</span>}
               </th>
               {columns.map((field) => (
-                <td key={field.key}>{String(stored.record.data[field.key] ?? '')}</td>
+                <td key={field.key}>{displayValue(field, stored.record.data[field.key])}</td>
               ))}
               <td>
                 {formatWhen(stored.record.updatedAt)} by {stored.record.updatedBy}

@@ -105,9 +105,10 @@ export function createGitHubStorage(
       }
     },
 
-    async history(collection, recordId) {
-      const target = recordId ? fileOf(collection, recordId) : folderOf(collection);
-      const path = `${base}/commits?path=${encodeURIComponent(target)}&per_page=100`;
+    async history(collection, recordId, page = 1) {
+      const folder = collection ? folderOf(collection) : DATA_ROOT;
+      const target = collection && recordId ? fileOf(collection, recordId) : folder;
+      const path = `${base}/commits?path=${encodeURIComponent(target)}&per_page=100&page=${page}`;
       const commits = await client.rest<CommitItem[]>('GET', path);
       return commits.map(toLogEntry).filter((entry): entry is LogEntry => entry !== null);
     },

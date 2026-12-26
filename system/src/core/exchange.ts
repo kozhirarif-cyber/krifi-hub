@@ -1,5 +1,12 @@
 import { parseCsv, rowsToObjects, toCsv } from './csv';
-import { cleanData, createRecord, diffData, isRecordEnvelope, validateData } from './records';
+import {
+  cleanData,
+  createRecord,
+  diffData,
+  idFromData,
+  isRecordEnvelope,
+  validateData,
+} from './records';
 import type { Actor, CollectionDef, RecordData, RecordEnvelope, StoredRecord } from './types';
 
 export const EXPORT_FORMAT = 'krifi-system-export';
@@ -162,14 +169,21 @@ export function planCsvImport(
   const byId = new Map(existing.map((stored) => [stored.record.id, stored]));
   const incoming: RecordEnvelope[] = [];
   const errors: string[] = [];
+  const seen = new Set<string>();
   rows.forEach((row, index) => {
     const data = rowToData(def, row);
     const problems = Object.values(validateData(def, data));
-    const current = row.id ? byId.get(row.id) : undefined;
+    const id = row.id || idFromData(def, data) || '';
+    const current = id ? byId.get(id) : undefined;
     if (row.id && !current) problems.push(`ID ${row.id} does not exist.`);
+    if (id && seen.has(id)) problems.push(`${id} appears more than once.`);
+    if (id) seen.add(id);
     if (problems.length > 0) errors.push(`Row ${index + 2}: ${problems.join(' ')}`);
     else if (current) incoming.push({ ...current.record, data });
-    else incoming.push(createRecord(def, data, actor, new Date(now.getTime() + index)));
+    else {
+      const at = new Date(now.getTime() + index);
+      incoming.push(createRecord(def, data, actor, at, idFromData(def, data)));
+    }
   });
   return { plan: planImport(existing, incoming, actor, now), errors };
 }

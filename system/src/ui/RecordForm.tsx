@@ -7,8 +7,11 @@ interface Props {
   def: CollectionDef;
   editing: StoredRecord | null;
   busy: boolean;
+  /** Replaces the default heading. */
+  title?: string;
   onSave(data: RecordData): void;
-  onCancel(): void;
+  /** Leave out for a form that is always open, such as settings. */
+  onCancel?(): void;
 }
 
 type Draft = Record<string, string>;
@@ -35,10 +38,43 @@ interface FieldProps {
   field: FieldDef;
   value: string;
   error?: string;
+  /** The ID field cannot change once the record exists. */
+  locked: boolean;
   onChange(value: string): void;
 }
 
-function Field({ field, value, error, onChange }: FieldProps) {
+interface ControlProps extends Pick<FieldProps, 'field' | 'locked' | 'onChange'> {
+  attrs: { id: string; value: string; required?: boolean };
+}
+
+function Control({ field, locked, onChange, attrs }: ControlProps) {
+  if (field.type === 'longtext') {
+    return <textarea {...attrs} rows={3} onChange={(event) => onChange(event.target.value)} />;
+  }
+  if (field.type === 'choice') {
+    return (
+      <select {...attrs} onChange={(event) => onChange(event.target.value)}>
+        <option value="">Choose…</option>
+        {field.options?.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  return (
+    <input
+      {...attrs}
+      type={field.type === 'date' ? 'date' : 'text'}
+      inputMode={field.type === 'number' ? 'decimal' : undefined}
+      readOnly={locked}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
+
+function Field({ field, value, error, locked, onChange }: FieldProps) {
   const id = `field-${field.key}`;
   const shared = {
     id,
@@ -52,17 +88,9 @@ function Field({ field, value, error, onChange }: FieldProps) {
       <label htmlFor={id}>
         {field.label}
         {field.required && <span className="required"> (required)</span>}
+        {locked && <span className="required"> (cannot be changed)</span>}
       </label>
-      {field.type === 'longtext' ? (
-        <textarea {...shared} rows={3} onChange={(event) => onChange(event.target.value)} />
-      ) : (
-        <input
-          {...shared}
-          type={field.type === 'date' ? 'date' : 'text'}
-          inputMode={field.type === 'number' ? 'decimal' : undefined}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
+      <Control field={field} locked={locked} onChange={onChange} attrs={shared} />
       {error && (
         <p id={`${id}-error`} className="field-error">
           {error}
@@ -73,7 +101,7 @@ function Field({ field, value, error, onChange }: FieldProps) {
 }
 
 /** A form built from the collection's field list. Used for both add and edit. */
-export function RecordForm({ def, editing, busy, onSave, onCancel }: Props) {
+export function RecordForm({ def, editing, busy, title, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(def, editing?.record.data));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -90,15 +118,16 @@ export function RecordForm({ def, editing, busy, onSave, onCancel }: Props) {
       className="card"
       onSubmit={submit}
       noValidate
-      aria-label={editing ? 'Edit record' : 'Add record'}
+      aria-label={title ?? (editing ? 'Edit record' : 'Add record')}
     >
-      <h3>{editing ? `Edit ${editing.record.id}` : 'Add a record'}</h3>
+      <h3>{title ?? (editing ? `Edit ${editing.record.id}` : 'Add a record')}</h3>
       {def.fields.map((field) => (
         <Field
           key={field.key}
           field={field}
           value={draft[field.key]}
           error={errors[field.key]}
+          locked={editing !== null && field.key === def.idField}
           onChange={(value) => setDraft((current) => ({ ...current, [field.key]: value }))}
         />
       ))}
@@ -106,9 +135,11 @@ export function RecordForm({ def, editing, busy, onSave, onCancel }: Props) {
         <button type="submit" className="button button-primary" disabled={busy}>
           {busy ? 'Saving…' : 'Save'}
         </button>
-        <button type="button" className="button" onClick={onCancel} disabled={busy}>
-          Cancel
-        </button>
+        {onCancel && (
+          <button type="button" className="button" onClick={onCancel} disabled={busy}>
+            Cancel
+          </button>
+        )}
       </div>
     </form>
   );

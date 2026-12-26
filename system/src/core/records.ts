@@ -9,6 +9,7 @@ import type {
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/;
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function isValidId(id: string): boolean {
   return ID_PATTERN.test(id);
@@ -94,9 +95,18 @@ function checkField(field: FieldDef, value: RecordData[string] | undefined): str
     if (field.min !== undefined && value < field.min) {
       return `${field.label} must be ${field.min} or more.`;
     }
+    if (field.max !== undefined && value > field.max) {
+      return `${field.label} must be ${field.max} or less.`;
+    }
     return null;
   }
   if (typeof value !== 'string') return `${field.label} must be text.`;
+  if (field.type === 'choice' && !field.options?.some((option) => option.value === value)) {
+    return `${field.label} must be one of the listed choices.`;
+  }
+  if (field.format === 'email' && !EMAIL_PATTERN.test(value)) {
+    return `${field.label} must be an email address like name@example.com.`;
+  }
   if (field.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return `${field.label} must be a date like 2026-12-31.`;
   }
@@ -112,8 +122,24 @@ export function validateData(def: CollectionDef, data: RecordData): Record<strin
   for (const field of def.fields) {
     const message = checkField(field, data[field.key]);
     if (message) errors[field.key] = message;
+    else if (field.key === def.idField && !isValidId(String(data[field.key] ?? ''))) {
+      errors[field.key] = `${field.label} may use only letters, numbers and hyphens.`;
+    }
   }
   return errors;
+}
+
+/** The ID a record gets from its ID field, or undefined when IDs are generated. */
+export function idFromData(def: CollectionDef, data: RecordData): string | undefined {
+  if (!def.idField) return undefined;
+  return String(data[def.idField] ?? '').toLowerCase();
+}
+
+/** What a field value looks like on screen: a choice shows its label. */
+export function displayValue(field: FieldDef, value: RecordData[string] | undefined): string {
+  if (value === undefined || value === null) return '';
+  const option = field.options?.find((item) => item.value === value);
+  return option ? option.label : String(value);
 }
 
 /** Keeps only the fields the collection defines, in a stable shape. */

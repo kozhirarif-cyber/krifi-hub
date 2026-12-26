@@ -58,10 +58,16 @@ export interface SaveRequest {
 export interface RecordStore {
   list(collection: string): Promise<StoredRecord[]>;
   save(request: SaveRequest): Promise<StoredRecord>;
-  history(collection: string, recordId?: string): Promise<LogEntry[]>;
+  /** Without a collection the whole department is read. Pages hold 100 changes. */
+  history(collection?: string, recordId?: string, page?: number): Promise<LogEntry[]>;
 }
 
-export type FieldType = 'text' | 'number' | 'date' | 'longtext';
+export type FieldType = 'text' | 'number' | 'date' | 'longtext' | 'choice';
+
+export interface FieldOption {
+  value: string;
+  label: string;
+}
 
 export interface FieldDef {
   key: string;
@@ -69,7 +75,11 @@ export interface FieldDef {
   type: FieldType;
   required?: boolean;
   min?: number;
+  max?: number;
   maxLength?: number;
+  format?: 'email';
+  /** The allowed values of a 'choice' field. */
+  options?: FieldOption[];
 }
 
 /** Describes one kind of record: its storage folder, ID prefix and form fields. */
@@ -77,6 +87,8 @@ export interface CollectionDef {
   name: string;
   label: string;
   idPrefix: string;
+  /** When set, this field's value is the record ID (a username, for example). */
+  idField?: string;
   fields: FieldDef[];
 }
 

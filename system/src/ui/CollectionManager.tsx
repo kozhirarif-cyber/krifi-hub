@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import type { Actor, CollectionDef, RecordData, RecordStore, StoredRecord } from '../core/types';
 import { ExchangePanel } from './ExchangePanel';
 import { LogPanel } from './LogPanel';
@@ -14,6 +15,8 @@ interface Props {
   store: RecordStore;
   actor: Actor;
   canEdit: boolean;
+  /** An extra panel that needs the loaded records, shown under the table. */
+  renderExtra?(records: StoredRecord[]): ReactNode;
 }
 
 type FormMode = { kind: 'closed' } | { kind: 'add' } | { kind: 'edit'; stored: StoredRecord };
@@ -129,11 +132,20 @@ function Toolbar({ canEdit, busy, showDeleted, onAdd, onReload, onShowDeleted }:
   );
 }
 
+function Messages({ state }: { state: CollectionState }) {
+  return (
+    <>
+      {state.notice && <Notice kind="success">{state.notice}</Notice>}
+      {state.actionError && <Notice kind="error">{state.actionError}</Notice>}
+    </>
+  );
+}
+
 /**
  * The full add / change / delete / restore / log / export / import screen for
  * one collection. Every department reuses this with its own field list.
  */
-export function CollectionManager({ moduleId, def, store, actor, canEdit }: Props) {
+export function CollectionManager({ moduleId, def, store, actor, canEdit, renderExtra }: Props) {
   const state = useCollection(store, def, actor);
   const [form, setForm] = useState<FormMode>({ kind: 'closed' });
   const [showDeleted, setShowDeleted] = useState(false);
@@ -162,8 +174,7 @@ export function CollectionManager({ moduleId, def, store, actor, canEdit }: Prop
         onReload={() => void state.reload()}
         onShowDeleted={setShowDeleted}
       />
-      {state.notice && <Notice kind="success">{state.notice}</Notice>}
-      {state.actionError && <Notice kind="error">{state.actionError}</Notice>}
+      <Messages state={state} />
       {form.kind !== 'closed' && (
         <RecordForm
           key={form.kind === 'edit' ? form.stored.record.id : 'new'}
@@ -181,6 +192,7 @@ export function CollectionManager({ moduleId, def, store, actor, canEdit }: Prop
         showDeleted={showDeleted}
         onEdit={(stored) => setForm({ kind: 'edit', stored })}
       />
+      {renderExtra?.(state.records)}
       <LogPanel log={state.log} />
       <ExchangePanel {...shared} records={state.records} onApply={state.applyImport} />
     </div>

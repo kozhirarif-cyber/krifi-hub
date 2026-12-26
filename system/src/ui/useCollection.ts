@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import {
   createRequest,
+  duplicateMessage,
   deleteRequest,
   importRequests,
   restoreRequest,
@@ -90,19 +91,30 @@ function useSaver(store: RecordStore, name: string, setLoaded: Dispatch<SetState
     [store, name, setLoaded],
   );
 
-  return { busy, notice, actionError, run };
+  /** Reports a problem found before anything was sent. */
+  const fail = useCallback((message: string): Promise<boolean> => {
+    setNotice(null);
+    setActionError(message);
+    return Promise.resolve(false);
+  }, []);
+
+  return { busy, notice, actionError, run, fail };
 }
 
 /** Loads one collection and offers every action the screens need. */
 export function useCollection(store: RecordStore, def: CollectionDef, actor: Actor) {
   const { loaded, setLoaded, reload } = useLoader(store, def.name);
-  const { run, ...saving } = useSaver(store, def.name, setLoaded);
+  const { run, fail, ...saving } = useSaver(store, def.name, setLoaded);
   const now = () => new Date();
   return {
     ...loaded,
     ...saving,
     reload,
-    create: (data: RecordData) => run([createRequest(def, data, actor, now())], 'Record added.'),
+    create: (data: RecordData, id?: string) => {
+      const clash = duplicateMessage(def, data, loaded.records);
+      if (clash) return fail(clash);
+      return run([createRequest(def, data, actor, now(), id)], 'Record added.');
+    },
     update: (stored: StoredRecord, data: RecordData) =>
       run([updateRequest(def, stored, data, actor, now())], 'Record updated.'),
     remove: (stored: StoredRecord) =>
