@@ -33,6 +33,7 @@ How it works:
 
 - **Sign-in** uses a personal GitHub access key that is limited to the data repositories. The key stays in the user's browser.
 - **Access** is decided by GitHub: a user sees only the departments whose repository they were invited to.
+- **Levels** come from each department's own access list (`data/access/<username>.json` in its repository): read only or can edit. The list can lower what GitHub allows, never raise it. It guides the screens; GitHub remains the real lock.
 - **Saving** writes one small file per record: `data/<collection>/<id>.json`.
 - **Deleting** marks a record as deleted. Nothing is erased, and deleted records can be restored.
 - **The change log** is the history of the data repository: who changed what, and when.
@@ -40,7 +41,14 @@ How it works:
 
 Each department is independent. To move one elsewhere, take its folder in `system/src/modules/` and transfer its data repository. The owner of the data repositories is set in one place: [`system/src/config.ts`](system/src/config.ts).
 
-Status: phase 0 (foundation). Sign-in, saving, the change log, export/import and a System check page are built. The department screens follow in later phases.
+The **Admin** department (`system/src/modules/admin/`) has four sections:
+
+- **Users**: the staff directory, one record per GitHub username.
+- **Access**: the access list of each department, plus sending and cancelling GitHub invitations. Invitations need an access key with the "Administration" permission.
+- **Settings**: company details used by other departments, such as on invoices.
+- **Change log**: every change in a department, with filters and a spreadsheet download.
+
+Status: phase 1. The foundation and the Admin department are built. Inventory, Client data, Sales and Invoices follow in later phases.
 
 ## Working on the system
 
