@@ -7,7 +7,7 @@ import { RecordForm } from './RecordForm';
 import { RecordTable } from './RecordTable';
 import { Empty, ErrorState, Loading, Notice } from './States';
 import { useCollection } from './useCollection';
-import type { CollectionState } from './useCollection';
+import type { CollectionState, SaveCheck } from './useCollection';
 
 interface Props {
   moduleId: string;
@@ -15,6 +15,8 @@ interface Props {
   store: RecordStore;
   actor: Actor;
   canEdit: boolean;
+  /** A rule of the department, checked before each save. */
+  check?: SaveCheck;
   /** An extra panel that needs the loaded records, shown under the table. */
   renderExtra?(records: StoredRecord[]): ReactNode;
 }
@@ -132,6 +134,13 @@ function Toolbar({ canEdit, busy, showDeleted, onAdd, onReload, onShowDeleted }:
   );
 }
 
+function NotReady({ state, label }: { state: CollectionState; label: string }) {
+  if (state.status === 'loading') return <Loading label={`Loading ${label.toLowerCase()}…`} />;
+  return (
+    <ErrorState message={state.error ?? 'Could not load.'} onRetry={() => void state.reload()} />
+  );
+}
+
 function Messages({ state }: { state: CollectionState }) {
   return (
     <>
@@ -145,8 +154,9 @@ function Messages({ state }: { state: CollectionState }) {
  * The full add / change / delete / restore / log / export / import screen for
  * one collection. Every department reuses this with its own field list.
  */
-export function CollectionManager({ moduleId, def, store, actor, canEdit, renderExtra }: Props) {
-  const state = useCollection(store, def, actor);
+export function CollectionManager(props: Props) {
+  const { moduleId, def, store, actor, canEdit, renderExtra } = props;
+  const state = useCollection(store, def, actor, props.check);
   const [form, setForm] = useState<FormMode>({ kind: 'closed' });
   const [showDeleted, setShowDeleted] = useState(false);
   const shared = { moduleId, def, actor, canEdit, busy: state.busy };
@@ -157,12 +167,7 @@ export function CollectionManager({ moduleId, def, store, actor, canEdit, render
     if (ok) setForm({ kind: 'closed' });
   }
 
-  if (state.status === 'loading') return <Loading label={`Loading ${def.label.toLowerCase()}…`} />;
-  if (state.status === 'error') {
-    return (
-      <ErrorState message={state.error ?? 'Could not load.'} onRetry={() => void state.reload()} />
-    );
-  }
+  if (state.status !== 'ready') return <NotReady state={state} label={def.label} />;
 
   return (
     <div className="manager">

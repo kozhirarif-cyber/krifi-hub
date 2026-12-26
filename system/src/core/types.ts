@@ -80,6 +80,8 @@ export interface FieldDef {
   format?: 'email';
   /** The allowed values of a 'choice' field. */
   options?: FieldOption[];
+  /** Keeps wide lists readable: the field shows in the form but not in the table. */
+  hideInTable?: boolean;
 }
 
 /** Describes one kind of record: its storage folder, ID prefix and form fields. */

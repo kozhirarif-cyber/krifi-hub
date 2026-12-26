@@ -61,7 +61,9 @@ function RowActions({
 export function RecordTable({ def, records, canEdit, ...actions }: Props) {
   // A record named by one of its fields shows that field once, as the row heading.
   const idField = def.fields.find((field) => field.key === def.idField);
-  const columns = def.fields.filter((field) => field.type !== 'longtext' && field !== idField);
+  const columns = def.fields.filter(
+    (field) => field.type !== 'longtext' && field !== idField && !field.hideInTable,
+  );
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={`${def.label} table`}>
       <table>
@@ -84,7 +86,8 @@ export function RecordTable({ def, records, canEdit, ...actions }: Props) {
               className={stored.record.deletedAt ? 'row-deleted' : undefined}
             >
               <th scope="row">
-                {stored.record.id}
+                {(idField && displayValue(idField, stored.record.data[idField.key])) ||
+                  stored.record.id}
                 {stored.record.deletedAt && <span className="badge badge-none"> Deleted</span>}
               </th>
               {columns.map((field) => (
