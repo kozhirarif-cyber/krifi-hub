@@ -2,7 +2,7 @@ import type { FieldChange, LogEntry } from '../core/types';
 import { formatWhen } from './RecordTable';
 import { Empty } from './States';
 
-const ACTION_LABELS: Record<LogEntry['action'], string> = {
+export const ACTION_LABELS: Record<LogEntry['action'], string> = {
   create: 'Added',
   update: 'Changed',
   delete: 'Deleted',
@@ -28,6 +28,24 @@ function Changes({ changes }: { changes: FieldChange[] }) {
   );
 }
 
+/** The entries themselves, newest first. With showSection each names its section too. */
+export function LogList({ log, showSection }: { log: LogEntry[]; showSection?: boolean }) {
+  return (
+    <ol className="log">
+      {log.map((entry) => (
+        <li key={entry.id}>
+          <p>
+            <strong>{ACTION_LABELS[entry.action]}</strong>{' '}
+            {showSection ? `${entry.collection} / ${entry.recordId}` : entry.recordId} by {entry.by}
+            <span className="hint"> · {formatWhen(entry.at)}</span>
+          </p>
+          <Changes changes={entry.changes} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** The change log: who did what and when, newest first. Nothing here can be edited. */
 export function LogPanel({ log }: { log: LogEntry[] }) {
   return (
@@ -36,21 +54,7 @@ export function LogPanel({ log }: { log: LogEntry[] }) {
       <p className="hint">
         Every add, change, delete, restore and import is recorded here and cannot be removed.
       </p>
-      {log.length === 0 ? (
-        <Empty>No changes recorded yet.</Empty>
-      ) : (
-        <ol className="log">
-          {log.map((entry) => (
-            <li key={entry.id}>
-              <p>
-                <strong>{ACTION_LABELS[entry.action]}</strong> {entry.recordId} by {entry.by}
-                <span className="hint"> · {formatWhen(entry.at)}</span>
-              </p>
-              <Changes changes={entry.changes} />
-            </li>
-          ))}
-        </ol>
-      )}
+      {log.length === 0 ? <Empty>No changes recorded yet.</Empty> : <LogList log={log} />}
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { DATA_OWNER } from '../src/config';
 import { createRequest, deleteRequest, updateRequest } from '../src/core/actions';
 import { createGitHubClient } from '../src/core/githubClient';
 import { openSession } from '../src/core/session';
+import { compareSharing } from '../src/core/sharing';
 import { readRecordFile } from '../src/core/storageGithub';
 import { ConflictError } from '../src/core/types';
 import type { CollectionDef } from '../src/core/types';
@@ -76,5 +77,20 @@ describe.skipIf(!token)('real GitHub storage', () => {
       { field: 'quantity', before: 1, after: 2 },
       { field: 'title', before: 'Kurdish قاوە and Caffè', after: 'Changed' },
     ]);
+  });
+
+  it('reads who the repository is shared with and the whole change log, changing nothing', async () => {
+    const session = await openSession(token, DATA_OWNER, MODULES);
+    const state = await session.sharingFor('admin').list();
+    const rows = compareSharing([], state, DATA_OWNER);
+    expect(rows.every((row) => row.status.startsWith('unlisted'))).toBe(true);
+    expect(rows.some((row) => row.login === DATA_OWNER.toLowerCase())).toBe(false);
+
+    const store = session.storeFor('admin');
+    const log = await store.history();
+    expect(log.length).toBeGreaterThan(0);
+    expect(new Set(log.map((entry) => entry.collection)).size).toBeGreaterThan(0);
+    expect(await store.history(undefined, undefined, 50)).toEqual([]);
+    console.info(`shared with ${rows.length} other people; ${log.length} log entries on page 1`);
   });
 });

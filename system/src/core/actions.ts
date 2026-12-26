@@ -4,6 +4,7 @@ import {
   createRecord,
   deleteRecord,
   diffData,
+  idFromData,
   restoreRecord,
   updateRecord,
 } from './records';
@@ -16,9 +17,25 @@ export function createRequest(
   data: RecordData,
   actor: Actor,
   now: Date,
+  id?: string,
 ): SaveRequest {
-  const record = createRecord(def, cleanData(def, data), actor, now);
+  const clean = cleanData(def, data);
+  const record = createRecord(def, clean, actor, now, id ?? idFromData(def, clean));
   return { record, revision: null, action: 'create', changes: diffData({}, record.data) };
+}
+
+/** Says why a new record would clash with a stored one, or null when it would not. */
+export function duplicateMessage(
+  def: CollectionDef,
+  data: RecordData,
+  existing: StoredRecord[],
+): string | null {
+  const id = idFromData(def, data);
+  const found = id ? existing.find((stored) => stored.record.id === id) : undefined;
+  if (!found) return null;
+  return found.record.deletedAt
+    ? `${id} was deleted earlier. Show deleted records and restore it instead.`
+    : `${id} is already in this list. Edit it instead.`;
 }
 
 export function updateRequest(

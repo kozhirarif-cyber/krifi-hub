@@ -40,9 +40,11 @@ export function createMemoryStorage(actor: Actor, now: () => Date = () => new Da
       return structuredClone(stored);
     },
 
-    async history(collection, recordId) {
+    async history(collection, recordId, page = 1) {
+      if (page > 1) return [];
       return log
-        .filter((e) => e.collection === collection && (!recordId || e.recordId === recordId))
+        .filter((e) => !collection || e.collection === collection)
+        .filter((e) => !recordId || e.recordId === recordId)
         .map((e) => structuredClone(e));
     },
   };

@@ -3,6 +3,7 @@ import { DATA_OWNER, HUB_URL } from './config';
 import { createTokenStore } from './core/auth';
 import { openDemoSession, openSession } from './core/session';
 import type { Session } from './core/session';
+import { AdminPage } from './modules/admin/AdminPage';
 import { findModule, MODULES } from './modules/registry';
 import { Home } from './ui/Home';
 import { ModulePage } from './ui/ModulePage';
@@ -68,7 +69,9 @@ function useSession() {
 
 function Screen({ route, session }: { route: string; session: Session }) {
   if (route === 'check') return <SystemCheck session={session} />;
-  const module = findModule(route);
+  const [head, tab = ''] = route.split('/');
+  const module = findModule(head);
+  if (module?.id === 'admin') return <AdminPage session={session} tab={tab} />;
   if (module) return <ModulePage module={module} session={session} />;
   return <Home session={session} />;
 }

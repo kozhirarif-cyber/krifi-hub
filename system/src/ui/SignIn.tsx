@@ -28,6 +28,7 @@ function KeyHelp() {
           repositories you were given.
         </li>
         <li>Under “Permissions”, set “Contents” to “Read and write”.</li>
+        <li>Only if you invite other people: also set “Administration” to “Read and write”.</li>
         <li>Create the key, copy it, and paste it here. Keep it secret, like a password.</li>
       </ol>
     </details>

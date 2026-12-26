@@ -212,6 +212,7 @@ label {
 input[type='text'],
 input[type='password'],
 input[type='date'],
+select,
 textarea {
   width: 100%;
   min-height: 42px;
@@ -223,8 +224,13 @@ textarea {
   font: inherit;
 }
 input[aria-invalid='true'],
+select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
   border-color: var(--danger);
+}
+input[readonly] {
+  background: #f1ebe2;
+  color: var(--muted);
 }
 input[type='file'] {
   max-width: 100%;

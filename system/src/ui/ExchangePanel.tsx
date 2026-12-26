@@ -27,7 +27,7 @@ interface Preview {
   errors: string[];
 }
 
-function downloadText(fileName: string, text: string, type: string) {
+export function downloadText(fileName: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement('a');
   link.href = url;

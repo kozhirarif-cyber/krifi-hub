@@ -41,3 +41,18 @@ export function fakeFetch(answers: { status?: number; body?: unknown; headers?: 
   };
   return { fetchImpl, calls };
 }
+
+/** Builds a fake fetch that answers by the end of the address, in any order. */
+export function routedFetch(routes: Record<string, { status?: number; body?: unknown }>) {
+  const calls: { url: string; method: string }[] = [];
+  const fetchImpl = async (url: string, init?: RequestInit): Promise<Response> => {
+    const method = init?.method ?? 'GET';
+    calls.push({ url, method });
+    const key = Object.keys(routes).find((end) => `${method} ${url}`.endsWith(end));
+    const answer = key ? routes[key] : { status: 404, body: { message: 'Not Found' } };
+    const status = answer.status ?? 200;
+    const text = answer.body === undefined || status === 204 ? null : JSON.stringify(answer.body);
+    return new Response(text, { status });
+  };
+  return { fetchImpl, calls };
+}
