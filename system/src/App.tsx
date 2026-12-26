@@ -7,7 +7,10 @@ import type { Session } from './core/session';
 import { AdminPage } from './modules/admin/AdminPage';
 import { ClientsPage } from './modules/clients/ClientsPage';
 import { InventoryPage } from './modules/inventory/InventoryPage';
+import { InvoicesPage } from './modules/invoices/InvoicesPage';
+import { SalesPage } from './modules/sales/SalesPage';
 import { findModule, MODULES } from './modules/registry';
+import type { PageProps } from './ui/DepartmentPage';
 import { Home } from './ui/Home';
 import { ModulePage } from './ui/ModulePage';
 import { SignIn } from './ui/SignIn';
@@ -71,18 +74,20 @@ function useSession() {
 }
 
 /** Departments that have their own screens. The others show a "planned" page. */
-const DEPARTMENT_SCREENS: Record<string, ComponentType<{ session: Session; tab: string }>> = {
+const DEPARTMENT_SCREENS: Record<string, ComponentType<PageProps>> = {
   admin: AdminPage,
   inventory: InventoryPage,
   clients: ClientsPage,
+  sales: SalesPage,
+  invoices: InvoicesPage,
 };
 
 function Screen({ route, session }: { route: string; session: Session }) {
   if (route === 'check') return <SystemCheck session={session} />;
-  const [head, tab = ''] = route.split('/');
+  const [head, tab = '', item = ''] = route.split('/');
   const module = findModule(head);
   const Department = module ? DEPARTMENT_SCREENS[module.id] : undefined;
-  if (Department) return <Department session={session} tab={tab} />;
+  if (Department) return <Department session={session} tab={tab} item={item} />;
   if (module) return <ModulePage module={module} session={session} />;
   return <Home session={session} />;
 }

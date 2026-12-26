@@ -5,7 +5,7 @@ import type { Session } from '../core/session';
 import type { CollectionDef, FieldOption } from '../core/types';
 import { CollectionManager } from './CollectionManager';
 import { ErrorState, Loading } from './States';
-import type { SaveCheck } from './useCollection';
+import type { SaveRules } from './useCollection';
 
 /** Says which list a field chooses from, and how each choice is named. */
 export interface Link {
@@ -67,11 +67,11 @@ interface Props {
   canEdit: boolean;
   /** Field key to the list it chooses from. Define it once, outside the component. */
   links: Links;
-  check?: SaveCheck;
+  rules?: SaveRules;
 }
 
 /** A collection screen whose fields can point at records of other lists. */
-export function LinkedCollection({ session, moduleId, def, links, canEdit, check }: Props) {
+export function LinkedCollection({ session, moduleId, def, links, canEdit, rules }: Props) {
   const { status, options, missing, error, reload } = useLinkOptions(session, moduleId, links);
   const linked = useMemo(
     () => withoutLinks(withOptions(def, options), missing),
@@ -95,7 +95,7 @@ export function LinkedCollection({ session, moduleId, def, links, canEdit, check
         store={session.storeFor(moduleId)}
         actor={session.actor}
         canEdit={canEdit}
-        check={check}
+        rules={rules}
       />
     </>
   );

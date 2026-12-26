@@ -56,7 +56,17 @@ The **Inventory** department (`system/src/modules/inventory/`) has five sections
 
 The **Client data** department (`system/src/modules/clients/`) has four sections: **Clients**, **Contacts**, **Price lists** and **Prices**. A client with a price list pays that list's price; otherwise the product's normal selling price applies. Prices choose their product from the Inventory department.
 
-Status: phase 3. The foundation, Admin, Inventory and Client data are built. Sales and Invoices follow in the next phase.
+The **Sales** department (`system/src/modules/sales/`) has three sections:
+
+- **Sales**: enter a sale with its lines; prices come from the client's price list. Saving it takes the goods out of stock and makes a numbered invoice. A sale is never edited; cancelling it puts the stock back and cancels the invoice.
+- **Payments**: money received against an invoice.
+- **Returns**: goods sent back, with the amount credited; sellable goods go back into stock.
+
+The **Invoices** department (`system/src/modules/invoices/`) lists every invoice with what is still owed, shows each one ready to print or save as a PDF, and has a **Layout** section (style, paper size, heading, columns, signature lines, footer text). An invoice is a snapshot: it copies seller, client and lines at the moment of the sale.
+
+A sale writes to three departments. Each step can be repeated safely, so a sale that could not finish (for example without edit access to Inventory) shows a **Finish** button.
+
+Status: phase 4. The foundation, Admin, Inventory, Client data, Sales and Invoices are built. The dashboard, reports and user guide follow in the last phase.
 
 ## Working on the system
 
