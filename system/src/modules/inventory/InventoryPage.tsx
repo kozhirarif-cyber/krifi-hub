@@ -1,12 +1,6 @@
-import { canEdit } from '../../core/auth';
 import type { Session } from '../../core/session';
-import type { CollectionDef } from '../../core/types';
-import { CollectionManager } from '../../ui/CollectionManager';
-import { LinkedCollection } from '../../ui/LinkedCollection';
-import type { Link } from '../../ui/LinkedCollection';
-import { AccessBadge, Empty } from '../../ui/States';
-import { currentTab, Tabs } from '../../ui/Tabs';
-import type { SaveCheck } from '../../ui/useCollection';
+import { DepartmentPage } from '../../ui/DepartmentPage';
+import type { Section } from '../../ui/DepartmentPage';
 import {
   INVENTORY_TABS,
   MOVEMENT_LINKS,
@@ -19,15 +13,6 @@ import {
 } from './defs';
 import { movementProblem } from './stock';
 import { StockTab } from './StockTab';
-
-const MODULE_ID = 'inventory';
-
-interface Section {
-  def: CollectionDef;
-  hint: string;
-  links?: Record<string, Link>;
-  check?: SaveCheck;
-}
 
 const SECTIONS: Record<string, Section> = {
   movements: {
@@ -52,62 +37,17 @@ const SECTIONS: Record<string, Section> = {
   },
 };
 
-function SectionTab({ tab, session }: { tab: string; session: Session }) {
-  const section = SECTIONS[tab];
-  const shared = {
-    moduleId: MODULE_ID,
-    def: section.def,
-    store: session.storeFor(MODULE_ID),
-    actor: session.actor,
-    canEdit: canEdit(session.access[MODULE_ID] ?? 'none'),
-    check: section.check,
-  };
-  return (
-    <section aria-labelledby="section-title">
-      <h2 id="section-title">{INVENTORY_TABS.find((item) => item.id === tab)?.label}</h2>
-      <p className="hint">{section.hint}</p>
-      {section.links ? (
-        <LinkedCollection key={tab} links={section.links} {...shared} />
-      ) : (
-        <CollectionManager key={tab} {...shared} />
-      )}
-    </section>
-  );
-}
-
 /** The Inventory department: stock, stock movements, products, suppliers and shipments. */
 export function InventoryPage({ session, tab }: { session: Session; tab: string }) {
-  const level = session.access[MODULE_ID] ?? 'none';
-  const current = currentTab(INVENTORY_TABS, tab);
   return (
-    <main>
-      <p className="eyebrow">Department</p>
-      <h1>Inventory</h1>
-      <p>
-        Your access: <AccessBadge level={level} />
-      </p>
-      {level === 'none' ? (
-        <Empty>You do not have access to this department. Ask the admin to invite you.</Empty>
-      ) : (
-        <>
-          <Tabs
-            base={MODULE_ID}
-            label="Inventory sections"
-            tabs={INVENTORY_TABS}
-            current={current}
-          />
-          {current ? (
-            <SectionTab tab={current} session={session} />
-          ) : (
-            <StockTab session={session} />
-          )}
-        </>
-      )}
-      <p>
-        <a className="link" href="#/">
-          <span aria-hidden="true">←</span> All departments
-        </a>
-      </p>
-    </main>
+    <DepartmentPage
+      session={session}
+      tab={tab}
+      moduleId="inventory"
+      title="Inventory"
+      tabs={INVENTORY_TABS}
+      sections={SECTIONS}
+      renderTab={(current) => (current === '' ? <StockTab session={session} /> : undefined)}
+    />
   );
 }
