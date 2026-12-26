@@ -48,7 +48,13 @@ The **Admin** department (`system/src/modules/admin/`) has four sections:
 - **Settings**: company details used by other departments, such as on invoices.
 - **Change log**: every change in a department, with filters and a spreadsheet download.
 
-Status: phase 1. The foundation and the Admin department are built. Inventory, Client data, Sales and Invoices follow in later phases.
+The **Inventory** department (`system/src/modules/inventory/`) has five sections:
+
+- **Stock**: what is in stock now, low-stock warnings, value at cost, and what is left per batch with expiry dates. It is calculated, never typed in.
+- **Stock in and out**: every delivery, dispatch, loss and count correction. Stock cannot leave if it is not there.
+- **Products**, **Suppliers** and **Shipments**: the lists the movements refer to.
+
+Status: phase 2. The foundation, Admin and Inventory are built. Client data, Sales and Invoices follow in later phases.
 
 ## Working on the system
 
