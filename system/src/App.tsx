@@ -5,9 +5,13 @@ import { createTokenStore } from './core/auth';
 import { openDemoSession, openSession } from './core/session';
 import type { Session } from './core/session';
 import { AdminPage } from './modules/admin/AdminPage';
+import { BackupPage } from './modules/backup/BackupPage';
 import { ClientsPage } from './modules/clients/ClientsPage';
+import { seedDemo } from './modules/demo/seed';
+import { GuidePage } from './modules/guide/GuidePage';
 import { InventoryPage } from './modules/inventory/InventoryPage';
 import { InvoicesPage } from './modules/invoices/InvoicesPage';
+import { ReportsPage } from './modules/reports/ReportsPage';
 import { SalesPage } from './modules/sales/SalesPage';
 import { findModule, MODULES } from './modules/registry';
 import type { PageProps } from './ui/DepartmentPage';
@@ -63,13 +67,22 @@ function useSession() {
     setSession(null);
   }, []);
 
+  /** The demo starts with practice data, entered through the same steps staff use. */
+  const startDemo = useCallback(async () => {
+    setBusy(true);
+    const demo = openDemoSession(MODULES);
+    await seedDemo(demo).catch(() => undefined);
+    setSession(demo);
+    setBusy(false);
+  }, []);
+
   return {
     session,
     busy,
     error,
     signIn,
     signOut,
-    startDemo: () => setSession(openDemoSession(MODULES)),
+    startDemo,
   };
 }
 
@@ -84,6 +97,9 @@ const DEPARTMENT_SCREENS: Record<string, ComponentType<PageProps>> = {
 
 function Screen({ route, session }: { route: string; session: Session }) {
   if (route === 'check') return <SystemCheck session={session} />;
+  if (route === 'reports') return <ReportsPage session={session} />;
+  if (route === 'backup') return <BackupPage session={session} />;
+  if (route === 'guide') return <GuidePage />;
   const [head, tab = '', item = ''] = route.split('/');
   const module = findModule(head);
   const Department = module ? DEPARTMENT_SCREENS[module.id] : undefined;
@@ -97,6 +113,7 @@ function TopBar({ session, onSignOut }: { session: Session; onSignOut(): void })
     <header className="topbar">
       <nav aria-label="Main">
         <a href="#/">Departments</a>
+        <a href="#/guide">Guide</a>
         <a href={HUB_URL}>Public hub</a>
       </nav>
       <p>
@@ -120,7 +137,7 @@ export function App() {
         busy={busy}
         error={error}
         onSignIn={(token, remember) => void signIn(token, remember, true)}
-        onDemo={startDemo}
+        onDemo={() => void startDemo()}
       />
     );
   }
