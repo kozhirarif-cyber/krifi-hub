@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5efe6">
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Krifi Caffe sales visit reports.">
+    <title>Sales visits | Krifi</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #281e17;
+        background: #f5efe6;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 20px 64px;
+      }
+
+      main {
+        width: min(100%, 980px);
+        margin: 0 auto;
+      }
+
+      main.report-open {
+        width: min(100%, 760px);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      a {
+        color: #8d4526;
+      }
+
+      a:focus-visible,
+      h1:focus-visible {
+        outline: 3px solid #8d4526;
+        outline-offset: 4px;
+        border-radius: 6px;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #9a552f;
+        font-size: 0.8rem;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 7vw, 3.6rem);
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        overflow-wrap: anywhere;
+      }
+
+      .intro {
+        max-width: 590px;
+        margin: 18px 0 34px;
+        color: #75665a;
+        font-size: 1.08rem;
+        line-height: 1.65;
+      }
+
+      /* Homepage: one group per date, one card per client */
+
+      .day {
+        margin: 36px 0 14px;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+        font-weight: 500;
+      }
+
+      .intro + .day {
+        margin-top: 0;
+      }
+
+      .visits {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .visit-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+        border: 1px solid #e4d8c8;
+        border-radius: 16px;
+        background: #fffdfa;
+        box-shadow: 0 8px 26px rgb(52 34 19 / 5%);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .visit-card:hover {
+        border-color: #c9a98c;
+        box-shadow: 0 10px 30px rgb(52 34 19 / 10%);
+      }
+
+      .visit-card h3 {
+        margin: 0 0 12px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.6rem;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .visit-card h3 a {
+        color: #472b1b;
+        text-decoration: none;
+      }
+
+      /* Makes the whole card open the report, while the link stays the name. */
+      .visit-card h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+      }
+
+      .visit-card .open {
+        margin-top: auto;
+        padding-top: 8px;
+        color: #8d4526;
+        font-weight: 700;
+      }
+
+      /* Text written in the reports (shared by cards and full reports) */
+
+      .prose p,
+      .prose ul {
+        margin: 0 0 14px;
+        line-height: 1.6;
+      }
+
+      .prose ul {
+        padding-left: 1.2em;
+      }
+
+      .prose li {
+        margin-bottom: 6px;
+      }
+
+      .prose li::marker {
+        color: #a45b34;
+      }
+
+      .prose strong {
+        color: #472b1b;
+      }
+
+      .prose em {
+        color: #75665a;
+      }
+
+      .prose > :last-child {
+        margin-bottom: 0;
+      }
+
+      .table-wrap {
+        margin: 0 0 14px;
+        overflow-x: auto;
+      }
+
+      .prose table {
+        min-width: 220px;
+        border-collapse: collapse;
+      }
+
+      .prose th,
+      .prose td {
+        padding: 8px 22px 8px 0;
+        border-bottom: 1px solid #e4d8c8;
+        text-align: left;
+      }
+
+      .prose th {
+        color: #75665a;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      /* Full report */
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        margin: 0 0 20px;
+        font-weight: 700;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+
+      .back:hover {
+        color: #572b18;
+      }
+
+      .report-body {
+        margin-top: 28px;
+        border: 1px solid #e4d8c8;
+        border-radius: 16px;
+        background: #fffdfa;
+        box-shadow: 0 8px 26px rgb(52 34 19 / 5%);
+        overflow: hidden;
+      }
+
+      .report-body section {
+        padding: 22px 24px;
+        border-top: 1px solid #efe6d9;
+      }
+
+      .report-body section:first-child {
+        border-top: 0;
+      }
+
+      .report-body section.glance {
+        background: #fbf3e6;
+      }
+
+      .report-body h2 {
+        margin: 0 0 12px;
+        color: #472b1b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.3rem;
+        font-weight: 500;
+      }
+
+      .report-foot {
+        margin-top: 20px;
+      }
+
+      .notice {
+        padding: 24px;
+        border: 1px solid #e4d8c8;
+        border-radius: 16px;
+        background: #fffdfa;
+        color: #75665a;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 32px 16px 48px;
+        }
+
+        .visit-card,
+        .report-body section {
+          padding: 20px 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <p class="notice">Loading the visit reports…</p>
+    </main>
+
+    <noscript>
+      <p class="notice">This page needs JavaScript switched on to show the visit reports.</p>
+    </noscript>
+
+    <!-- The reports, exactly as written in the Markdown files. To update one, replace the text inside its block. -->
+    <script type="text/markdown" data-source="2026-12-24 - Visit 1 - Xani Cafe.md">
+# Visit #1: Xani Cafe
+
+## At a glance
+Xani Cafe is a well-known cafe that makes all its coffee with a Nespresso capsule machine and is not looking to switch. There are still two opportunities for us: everything next to the coffee, and replacing the Nespresso setup with our own offer that does the same or more (machine, supplies, service and maintenance).
+
+- **They want:** soluble powder drinks, purees and syrups
+- **Status:** first meeting done, contact established, no order yet
+- **Next step:** contact Mr. Farhad with product examples and offers
+
+## Visit details
+
+- **Date:** Thursday, 24 December 2026
+- **Location:** Awbara Street, Slemani
+- **Contact:** Mr. Farhad
+- **Visit type:** First meeting / discovery
+
+## Current setup
+- One Nespresso capsule machine, worth $12,000.
+- The provider checks it monthly and handles any repairs. It also runs a 30-minute automatic cycle every morning.
+- Serves espresso, americano, lungo, ristretto, lattes and decaf.
+- Already buys teas from the same brand.
+
+## Why they use it
+- They had quality and staffing problems with baristas and bartenders.
+- The machine gives them speed and consistent coffee.
+
+## Limits
+- Under contract with Nespresso: must buy 1,250 capsules a month.
+- Ready-to-use capsules only. No beans, ground coffee or pods.
+- Not considering switching from Nespresso.
+
+## What they need from us
+- **Soluble powder drinks:** hot chocolate, ginseng coffee, hazelnut coffee and similar. They asked for examples.
+- **Mixology products:** purees, syrups and similar items for baristas and bartenders.
+
+## Opportunity
+- **Next to the coffee:** the powder drinks and mixology products they asked for.
+- **Replacing the Nespresso setup:** they are not looking to switch, but we could offer them the same as they get now, or more: machine, supplies, service and maintenance.
+
+## Result
+- Contact established. Interested in products that fit their range and service.
+- No order or contract with us yet.
+
+## Next step
+- Contact Mr. Farhad later with product examples and offers. No date set.
+    </script>
+
+    <script type="text/markdown" data-source="2026-12-24 - Visit 2 - Chocolate Yusuf Cafe.md">
+# Visit #2: Chocolate Yusuf Cafe
+
+## At a glance
+Chocolate Yusuf Cafe is a barista-led cafe that works with whole coffee beans and is connected to several other cafes. They need a supplier of high-quality beans and asked us for samples.
+
+- **They want:** high-quality, well-packaged coffee beans with reliable supply
+- **Taste:** bitter, low-acidity coffee, leaning towards Robusta or a 50/50 blend
+- **Status:** samples requested, no order yet
+- **Next step:** contact them and bring the blend samples to the next meeting
+
+## Visit details
+- **Date:** Thursday, 24 December 2026
+- **Location:** Majidi Mall, Slemani
+- **Contacts:** Mr. Niaz and Mr. Dhya'
+
+## Current setup
+- Uses whole coffee beans, both blends and single origins.
+- Skilled barista work with a strong focus on espresso quality.
+- Currently uses Lavazza Crema e Aroma (orange package).
+- Connected to more than 3 or 4 other cafes, where they also sell coffee.
+
+## What they need from us
+- High-quality coffee beans, well packaged and well supplied.
+- **Taste preference:** a bitter coffee with less acidity. They lean towards Robusta, or a 50/50 Arabica and Robusta blend.
+- Samples of these blends:
+
+| Arabica | Robusta |
+|---|---|
+| 70% | 30% |
+| 60% | 40% |
+| 50% | 50% |
+| 30% | 70% |
+
+## Opportunity
+- Winning this cafe could also open the door to the other cafes they are connected to.
+
+## Result
+- Interested. They asked for high-quality samples.
+- No order yet.
+
+## Next step
+- Prepare the samples, then contact them to arrange the next meeting. No date set.
+    </script>
+
+    <script type="text/markdown" data-source="2026-12-24 - Visit 3 - The Coffee Bean.md">
+# Visit #3: The Coffee Bean
+
+## At a glance
+The Coffee Bean is an American coffee and tea brand with its own coffee shop in Majidi Mall. We found out during the visit that they are a **competitor**, not a potential client.
+
+- **They want:** no request noted
+- **Status:** competitor, introductions and information exchanged
+- **Next step:** none planned
+
+## Visit details
+- **Date:** Thursday, 24 December 2026
+- **Location:** Majidi Mall, Slemani
+- **Contact:** _not recorded_
+
+## About them
+- American brand with a full range of coffee types and products.
+- Also sells many different types of tea, not just coffee.
+- Runs its own coffee shop inside the mall.
+
+## What happened
+- Both sides introduced themselves and exchanged information.
+
+## Result
+- Identified as a competitor.
+    </script>
+
+    <script type="text/markdown" data-source="2026-12-24 - Visit 4 - Bellucci Cafe.md">
+# Visit #4: Bellucci Cafe
+
+## At a glance
+Bellucci Cafe is an independent cafe with skilled baristas that uses Lavazza coffee. The manager is not interested in changing the coffee and has no authority over it, but wants to buy hot chocolate from us and needs other high-quality drink powders. The owners decide on the coffee and have stayed with Lavazza despite many other offers, so any coffee opportunity depends on meeting them directly.
+
+- **They want:** hot chocolate and other drink powders
+- **Status:** interested in buying hot chocolate, no order yet
+- **Next step:** bring samples to the next meeting and try to meet the owners
+
+## Visit details
+- **Date:** Thursday, 24 December 2026
+- **Location:** Majidi Mall, Slemani (next to The Coffee Bean)
+- **Contact:** Hedia, manager
+- **Owners:** Aram and Lilian (_names to be confirmed_)
+
+## Current setup
+- Uses Lavazza coffee, supplied by the owners.
+- Skilled baristas and bartenders, trained to a standard they have kept since day one.
+
+## Decision maker
+- The **owners** decide on any change of coffee brand, beans or other coffee supplies. We did not get their number.
+- The manager does not have the authority to change the coffee.
+- According to the manager, the owners have had many other offers and still stayed with Lavazza.
+
+## What they need from us
+- High-quality drink powders, especially hot chocolate and pure chocolate.
+- This is their main concern.
+
+## Opportunity
+- Meeting the owners and discussing our coffee with them directly, because the manager cannot decide on it.
+
+## Result
+- Interested in buying our hot chocolate. No order yet.
+- Not interested in changing their coffee for now.
+
+## Next step
+- Bring hot chocolate and drink powder samples to the next meeting, and show our other non-coffee products. No date set.
+- Get the owners' contact details, arrange to meet them and find out what they think about their current coffee.
+    </script>
+
+    <script type="text/markdown" data-source="2026-11 - Visit 5 - Titi Cafe.md">
+# Visit #5: Titi Cafe
+
+## At a glance
+Titi Cafe has a skilled barista, Mr. Sahand, and currently uses Najjar coffee. They are interested in testing our coffee, for this cafe and for a second one, which gives us a chance to move them from Najjar to Krifi.
+
+- **They want:** to test our coffee
+- **Status:** interested, no order yet
+- **Next step:** take samples, make coffee with them and offer a deal to switch to Krifi
+
+## Visit details
+- **Date:** November 2026 (_exact day not known_)
+- **Location:** _to be added_
+- **Contact:** Mr. Sahand, barista
+
+## Current setup
+- Uses Najjar coffee, whole beans.
+- Skilled and experienced barista.
+- Has another cafe in a different location.
+- **Monthly consumption:** about 20 to 40 kg per cafe.
+
+## What they need from us
+- Coffee samples to test for both cafes.
+
+## Opportunity
+- Moving both cafes from Najjar to Krifi: about 40 to 80 kg a month in total.
+
+## Result
+- Interested in testing our coffee. No order yet.
+
+## Next step
+- Take samples to the next meeting and make coffee with them. No date set.
+- Offer a deal to switch from Najjar to Krifi.
+    </script>
+
+    <script type="text/markdown" data-source="2026-11 - Visit 6 - Dark Sky Cafe.md">
+# Visit #6: Dark Sky Cafe
+
+## At a glance
+Dark Sky Cafe has a skilled barista who works with whole bean coffee. They asked for our coffee prices for the current cafe, and for a full offer for a new takeaway-only cafe they are thinking of opening.
+
+- **They want:** good coffee prices, branded items, and machines and grinders for the new cafe
+- **Status:** interested, waiting for our offers, no order yet
+- **Next step:** prepare one offer for the current cafe and one for the new cafe
+
+## Visit details
+- **Date:** November 2026 (_exact day not known_)
+- **Location:** _to be added_
+- **Contact:** _to be added_
+
+## Current setup
+- Uses whole bean coffee (_current brand to be added_).
+- Skilled and experienced barista.
+- **Monthly consumption:** about 20 to 40 kg per cafe.
+
+## What they need from us
+
+**Current cafe**
+- A good price on coffee.
+- Branded items such as cups and tissues.
+
+**New cafe (takeaway only, planned)**
+- Coffee machines and grinders.
+- A consistent supply of coffee.
+- Takeaway cups and other branded items.
+
+## Opportunity
+- Supplying the new cafe from the start with machines, coffee and branded items, as well as the current cafe.
+
+## Result
+- Interested. They asked for prices and offers. No order yet.
+
+## Next step
+- Prepare a coffee price and branded items offer for the current cafe.
+- Prepare a full offer for the new cafe: machines, grinders, coffee supply and takeaway items.
+- No date set.
+    </script>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var app = document.getElementById("app");
+        var siteTitle = document.title;
+        var homeScroll = 0;
+        var firstRender = true;
+
+        function esc(text) {
+          return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        // Bold (**text**) and italic (_text_) inside a line.
+        function inline(text) {
+          return esc(text)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/(^|[\s(])_(.+?)_(?=$|[\s).,:;])/g, "$1<em>$2</em>");
+        }
+
+        function tableCells(line) {
+          return line.trim().replace(/^\||\|$/g, "").split("|").map(function (cell) {
+            return cell.trim();
+          });
+        }
+
+        function renderTable(rows) {
+          var head = tableCells(rows[0]);
+          var body = rows.slice(2).map(tableCells);
+          var html = '<div class="table-wrap"><table><thead><tr>';
+          head.forEach(function (cell) {
+            html += '<th scope="col">' + inline(cell) + "</th>";
+          });
+          html += "</tr></thead><tbody>";
+          body.forEach(function (row) {
+            html += "<tr>" + row.map(function (cell) {
+              return "<td>" + inline(cell) + "</td>";
+            }).join("") + "</tr>";
+          });
+          return html + "</tbody></table></div>";
+        }
+
+        // Turns the lines of one report section into HTML: paragraphs, bullet lists and tables.
+        function renderBlocks(lines) {
+          var html = "";
+          var i = 0;
+          while (i < lines.length) {
+            var line = lines[i];
+            var group = [];
+            if (!line.trim()) {
+              i += 1;
+            } else if (/^\s*-\s+/.test(line)) {
+              while (i < lines.length && /^\s*-\s+/.test(lines[i])) {
+                group.push("<li>" + inline(lines[i].replace(/^\s*-\s+/, "")) + "</li>");
+                i += 1;
+              }
+              html += "<ul>" + group.join("") + "</ul>";
+            } else if (/^\s*\|/.test(line)) {
+              while (i < lines.length && /^\s*\|/.test(lines[i])) {
+                group.push(lines[i]);
+                i += 1;
+              }
+              html += renderTable(group);
+            } else {
+              while (i < lines.length && lines[i].trim() && !/^\s*(-\s+|\|)/.test(lines[i])) {
+                group.push(inline(lines[i].trim()));
+                i += 1;
+              }
+              html += "<p>" + group.join(" ") + "</p>";
+            }
+          }
+          return html;
+        }
+
+        // Splits one Markdown report into its title and its "## " sections.
+        function parseReport(source, index) {
+          var title = "";
+          var sections = [];
+          var current = null;
+          source.replace(/\r/g, "").trim().split("\n").forEach(function (line) {
+            var heading;
+            if ((heading = /^#\s+(.*)$/.exec(line))) {
+              title = heading[1].trim();
+            } else if ((heading = /^##\s+(.*)$/.exec(line))) {
+              current = { heading: heading[1].trim(), lines: [] };
+              sections.push(current);
+            } else if (current) {
+              current.lines.push(line);
+            }
+          });
+          var parts = /^Visit\s*#?(\d+)\s*:\s*(.+)$/i.exec(title);
+          var number = parts ? parts[1] : String(index + 1);
+          var dateLine = /^\s*-\s+\*\*Date:\*\*\s*(.+)$/m.exec(source);
+          return {
+            id: "visit-" + number,
+            number: number,
+            name: parts ? parts[2] : title || "Visit " + number,
+            // "November 2026 (_exact day not known_)" becomes "November 2026".
+            date: dateLine ? dateLine[1].replace(/\s*\(.*\)\s*$/, "").trim() : "Date not recorded",
+            sections: sections,
+            glance: sections.filter(function (section) {
+              return /^at a glance$/i.test(section.heading);
+            })[0]
+          };
+        }
+
+        // Groups the reports by date, keeping the order they are written in.
+        function groupByDate(reports) {
+          var groups = [];
+          reports.forEach(function (report) {
+            var last = groups[groups.length - 1];
+            if (!last || last.date !== report.date) {
+              last = { date: report.date, reports: [] };
+              groups.push(last);
+            }
+            last.reports.push(report);
+          });
+          return groups;
+        }
+
+        function homeView(reports) {
+          var count = reports.length + (reports.length === 1 ? " visit" : " visits");
+          var html =
+            '<header><p class="eyebrow">Krifi Caffe</p>' +
+            '<h1 tabindex="-1">Sales visits</h1>' +
+            '<p class="intro">' + count + ". Choose a client to open the full report.</p></header>";
+          if (!reports.length) {
+            return html + '<p class="notice">No visits are recorded yet.</p>';
+          }
+          groupByDate(reports).forEach(function (group) {
+            html += '<section><h2 class="day">' + esc(group.date) + '</h2><ul class="visits">';
+            group.reports.forEach(function (report) {
+              html +=
+                '<li class="visit-card"><h3><a href="#' + report.id + '">' + esc(report.name) + "</a></h3>" +
+                '<div class="prose">' + (report.glance ? renderBlocks(report.glance.lines) : "") + "</div>" +
+                '<span class="open" aria-hidden="true">Open full report →</span></li>';
+            });
+            html += "</ul></section>";
+          });
+          return html;
+        }
+
+        function reportView(report) {
+          var back = '<a class="back" href="#">← All visits</a>';
+          var html =
+            "<article>" + back +
+            '<p class="eyebrow">Visit #' + esc(report.number) + " · " + esc(report.date) + "</p>" +
+            '<h1 tabindex="-1">' + esc(report.name) + '</h1><div class="report-body prose">';
+          report.sections.forEach(function (section) {
+            html +=
+              "<section" + (section === report.glance ? ' class="glance"' : "") + ">" +
+              "<h2>" + esc(section.heading) + "</h2>" + renderBlocks(section.lines) + "</section>";
+          });
+          return html + '</div><p class="report-foot">' + back + "</p></article>";
+        }
+
+        function show(reports) {
+          var id = location.hash.replace(/^#/, "");
+          var report = reports.filter(function (item) {
+            return item.id === id;
+          })[0];
+          var wasHome = !app.classList.contains("report-open");
+          if (report && wasHome) {
+            homeScroll = window.scrollY;
+          }
+          app.classList.toggle("report-open", Boolean(report));
+          app.innerHTML = report ? reportView(report) : homeView(reports);
+          document.title = report ? report.name + " | " + siteTitle : siteTitle;
+          window.scrollTo(0, report ? 0 : homeScroll);
+          if (!firstRender) {
+            app.querySelector("h1").focus({ preventScroll: true });
+          }
+          firstRender = false;
+        }
+
+        try {
+          var blocks = document.querySelectorAll('script[type="text/markdown"]');
+          var reports = Array.prototype.map.call(blocks, function (block, index) {
+            return parseReport(block.textContent, index);
+          });
+          window.addEventListener("hashchange", function () {
+            show(reports);
+          });
+          show(reports);
+        } catch (error) {
+          app.innerHTML = '<p class="notice">Sorry, the visit reports could not be shown. Please reload the page.</p>';
+        }
+      })();
+    </script>
+  </body>
+</html>
